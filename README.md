@@ -1,2 +1,9 @@
-# robotgame
-GaGameBoy Interactives | Final Project for APPLIED MATHEMATICS FOR GAMES &amp; ARTIFICIAL INTELLIGENCE (AI) IN GAMES • UCC BSEMC 3A '26–'27
+**Developer:** GaGameBoy Interactives  
+**Program & Section:** BSEMC 3A (A.Y. 2026–2027)  
+**Institution:** University of Caloocan City  
+
+---
+
+### Course Final Project Submission:
+* **APPLIED MATHEMATICS FOR GAMES**
+* **ARTIFICIAL INTELLIGENCE (AI) IN GAMES**
