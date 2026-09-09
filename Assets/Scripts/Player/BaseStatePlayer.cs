@@ -1,16 +1,18 @@
-using UnityEngine;
+using System.Diagnostics;
 
-public class BaseStatePlayer : MonoBehaviour
+public abstract class BaseStatePlayer
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    protected MainPlayer player { get; private set; }
+    protected PlayerStateMachine stateMachine { get; private set; }
+    public BaseStatePlayer(MainPlayer player, PlayerStateMachine stateMachine)
     {
-        
+        this.player = player;
+        this.stateMachine = stateMachine;
     }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
+    public virtual void EnterState() 
+    { 
     }
+    public virtual void StateUpdate() { }
+    public virtual void StateFixedUpdate() { }
+    public virtual void ExitState() { }
 }

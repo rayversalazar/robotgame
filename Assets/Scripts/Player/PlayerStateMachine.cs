@@ -2,15 +2,28 @@ using UnityEngine;
 
 public class PlayerStateMachine : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    public BaseStatePlayer currentState { get; private set ; }
+
+    public void Initialize(BaseStatePlayer startingState)
     {
-        
+        currentState = startingState;
+        currentState.EnterState();
+    }
+    public void ChangeState(BaseStatePlayer newState)
+    {
+        currentState.ExitState();
+        currentState = newState;
+        currentState.EnterState();
+        Debug.Log("changed into: " + currentState);
+    }
+    private void Update()
+    {
+        currentState.StateUpdate();
     }
 
-    // Update is called once per frame
-    void Update()
+    private void FixedUpdate()
     {
-        
+        currentState.StateFixedUpdate();
     }
+
 }
