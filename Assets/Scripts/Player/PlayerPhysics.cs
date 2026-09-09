@@ -10,6 +10,7 @@ public class PlayerPhysics : MonoBehaviour
     [Header("Attributes")]
     [SerializeField] float movementSpeed;
     [SerializeField] float jumpForce;
+    [SerializeField] float jumpFallDampening;
     [SerializeField] float weight;
     [SerializeField] float weightedMovementSpeed;
     [SerializeField] float weightedjumpForce;
@@ -35,12 +36,22 @@ public class PlayerPhysics : MonoBehaviour
     {
         rb.linearVelocityX = movementSpeed * direction;
     }
-    bool OnGround()
+    public bool OnGround()
     {
-        return true;
+        RaycastHit2D hit = Physics2D.BoxCast(transform.position, boxSize, 0f, Vector2.down, castDistance, groundLayer);
+        return hit.collider != null;
     }
     public void Jump()
     {
-        Debug.Log("Jump Pressed");
+            rb.linearVelocityY = jumpForce;
+    } 
+    public void JumpEnd()
+    {
+        rb.linearVelocityY *= jumpFallDampening;
+    }
+    private void OnDrawGizmos()
+    {
+        Gizmos.color = Color.green;
+        Gizmos.DrawWireCube(transform.position + Vector3.down * castDistance, boxSize);
     }
 }
