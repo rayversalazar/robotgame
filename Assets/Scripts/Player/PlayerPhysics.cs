@@ -2,9 +2,8 @@ using UnityEngine;
 
 public class PlayerPhysics : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     [Header("Main Component")]
-    Rigidbody2D rb;
+    public Rigidbody2D rb;
     PlayerControl playerControl;
 
     [Header("Attributes")]

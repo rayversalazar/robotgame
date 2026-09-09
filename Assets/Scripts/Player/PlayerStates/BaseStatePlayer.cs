@@ -1,5 +1,3 @@
-using System.Diagnostics;
-
 public abstract class BaseStatePlayer
 {
     protected MainPlayer player { get; private set; }
@@ -9,9 +7,7 @@ public abstract class BaseStatePlayer
         this.player = player;
         this.stateMachine = stateMachine;
     }
-    public virtual void EnterState() 
-    { 
-    }
+    public virtual void EnterState() { }
     public virtual void StateUpdate() { }
     public virtual void StateFixedUpdate() { }
     public virtual void ExitState() { }

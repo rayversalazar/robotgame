@@ -7,7 +7,13 @@ public class StatePlayerRun : BaseStatePlayer
     {
         if (player.control.horizontalInput == 0)
         {
-            stateMachine.ChangeState(player.idle);
+            stateMachine.ChangeState(player.Idle);
+            return;
+        }
+        if (player.control.currentJumpBufferTime>0 && player.physics.OnGround())
+        {
+            stateMachine.ChangeState(player.Jump);
+            return;
         }
     }
 }

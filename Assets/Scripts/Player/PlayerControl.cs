@@ -3,8 +3,9 @@ using UnityEngine;
 public class PlayerControl : MonoBehaviour
 {
     public float horizontalInput;
-    public float setJumpBufferTime;
+    [SerializeField]float setJumpBufferTime;
     public float currentJumpBufferTime;
+    public bool JumpTriggered { get; private set; }
 
     private void OnEnable()
     {
@@ -14,7 +15,7 @@ public class PlayerControl : MonoBehaviour
 
     private void Jump_canceled(UnityEngine.InputSystem.InputAction.CallbackContext obj)
     {
-        Debug.Log("space released");
+        JumpTriggered = false;
     }
 
     private void OnDisable()
@@ -24,6 +25,7 @@ public class PlayerControl : MonoBehaviour
     }
     private void Jump_performed(UnityEngine.InputSystem.InputAction.CallbackContext obj)
     {
+        JumpTriggered = true;
         currentJumpBufferTime = setJumpBufferTime;
     }
     void Update()
@@ -34,8 +36,7 @@ public class PlayerControl : MonoBehaviour
         {
             currentJumpBufferTime -= Time.deltaTime;
 
-                currentJumpBufferTime = 0;
         }
-
     }
 }
+

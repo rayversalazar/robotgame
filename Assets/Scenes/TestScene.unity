@@ -315,6 +315,7 @@ GameObject:
   - component: {fileID: 1323766151}
   - component: {fileID: 1323766150}
   - component: {fileID: 1323766149}
+  - component: {fileID: 1323766152}
   m_Layer: 7
   m_Name: Player
   m_TagString: Untagged
@@ -505,7 +506,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerControl
   horizontalInput: 0
-  setJumpBufferTime: 0.18
+  setJumpBufferTime: 0.17
   currentJumpBufferTime: 0
 --- !u!114 &1323766151
 MonoBehaviour:
@@ -519,9 +520,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 558153a73a29f3042ac2e6102c12008d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainPlayer
+  control: {fileID: 0}
+  physics: {fileID: 0}
+  stateMachine: {fileID: 0}
   maxHP: 0
   currentHP: 0
   attackDamage: 0
+--- !u!114 &1323766152
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1323766144}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d359db8d59af974cb9ec31677e0237b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerStateMachine
 --- !u!1 &1854350645
 GameObject:
   m_ObjectHideFlags: 0

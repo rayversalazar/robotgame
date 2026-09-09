@@ -9,8 +9,10 @@ public class MainPlayer : MonoBehaviour
     public PlayerStateMachine stateMachine;
 
     [Header("States")]
-    public StatePlayerIdle idle { get; private set; }
-    public StatePlayerRun run { get; private set; }
+    public StatePlayerIdle Idle { get; private set; }
+    public StatePlayerRun Run { get; private set; }
+    public StatePlayerJump Jump { get; private set; }
+    public StatePlayerFall Fall { get; private set; }
 
     [Header("Attributes")]
     [SerializeField] int maxHP;
@@ -23,13 +25,15 @@ public class MainPlayer : MonoBehaviour
         physics = GetComponent<PlayerPhysics>();
         stateMachine = GetComponent<PlayerStateMachine>();
 
-        idle = new StatePlayerIdle(this, stateMachine);
-        run = new StatePlayerRun(this, stateMachine);
+        Idle = new StatePlayerIdle(this, stateMachine);
+        Run = new StatePlayerRun(this, stateMachine);
+        Jump = new StatePlayerJump(this, stateMachine);
+        Fall = new StatePlayerFall(this, stateMachine);
     }
 
     void Start()
     {
-        stateMachine.Initialize(idle);
+        stateMachine.Initialize(Idle);
         maxHP = currentHP;
     }
 
