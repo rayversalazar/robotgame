@@ -21,8 +21,11 @@ public class MainPlayer : MonoBehaviour, IDamageable
     [SerializeField] int maxHP;
     [SerializeField] int currentHP;
     [SerializeField] int attackDamage;
+
     [Header("Other Attributes")]
     public float EnemyPositionXFromPlayer;
+    [SerializeField] bool isFacingRight;
+    public float faceDirection;
 
     private void Awake()
     {
@@ -41,7 +44,20 @@ public class MainPlayer : MonoBehaviour, IDamageable
     void Start()
     {
         stateMachine.Initialize(Idle);
-         currentHP = maxHP;
+        currentHP = maxHP;
+    }
+    private void Update()
+    {
+        if(isFacingRight && control.horizontalInput == -1)
+        {
+            isFacingRight = !isFacingRight;
+            faceDirection = -1;
+        }
+        else if (!isFacingRight && control.horizontalInput == 1)
+        {
+            isFacingRight = !isFacingRight;
+            faceDirection = 1;
+        }
     }
 
     public void TakeDamage(int amount)

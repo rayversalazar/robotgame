@@ -898,6 +898,8 @@ MonoBehaviour:
   currentHP: 0
   attackDamage: 0
   EnemyPositionXFromPlayer: 0
+  isFacingRight: 0
+  faceDirection: 0
 --- !u!114 &1323766152
 MonoBehaviour:
   m_ObjectHideFlags: 0

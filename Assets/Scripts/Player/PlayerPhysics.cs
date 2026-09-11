@@ -115,7 +115,7 @@ public class PlayerPhysics : MonoBehaviour
     {
         rb.gravityScale = 0;
         gameObject.layer = playerImmuneLayer;
-        rb.linearVelocityX = playerControl.horizontalInput * dashforce;
+        rb.linearVelocityX = player.faceDirection * dashforce;
     }
     public void SetDashDurationTimer()
     {
