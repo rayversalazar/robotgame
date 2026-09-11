@@ -6,11 +6,33 @@ public class PlayerControl : MonoBehaviour
     [SerializeField]float setJumpBufferTime;
     public float currentJumpBufferTime;
     public bool JumpTriggered { get; private set; }
+    public bool DashTriggered { get; private set; }
 
     private void OnEnable()
     {
         InputManager.playerAction.Jump.performed += Jump_performed;
-        InputManager.playerAction.Jump.canceled += Jump_canceled; 
+        InputManager.playerAction.Jump.canceled += Jump_canceled;
+        InputManager.playerAction.Dash.performed += Dash_performed;
+        InputManager.playerAction.Dash.canceled += Dash_canceled;
+    }
+    private void OnDisable()
+    {
+        InputManager.playerAction.Jump.performed -= Jump_performed;
+        InputManager.playerAction.Jump.canceled -= Jump_canceled;
+        InputManager.playerAction.Dash.performed -= Dash_performed;
+        InputManager.playerAction.Dash.canceled -= Dash_canceled;
+    }
+    private void Dash_canceled(UnityEngine.InputSystem.InputAction.CallbackContext obj)
+    {
+        Debug.Log("dash canceled");
+        DashTriggered = false;
+    }
+
+    private void Dash_performed(UnityEngine.InputSystem.InputAction.CallbackContext obj)
+    {
+        DashTriggered = true;
+        Debug.Log("dash pressed");
+
     }
 
     private void Jump_canceled(UnityEngine.InputSystem.InputAction.CallbackContext obj)
@@ -18,11 +40,6 @@ public class PlayerControl : MonoBehaviour
         JumpTriggered = false;
     }
 
-    private void OnDisable()
-    {
-        InputManager.playerAction.Jump.performed -= Jump_performed;
-        InputManager.playerAction.Jump.canceled -= Jump_canceled;
-    }
     private void Jump_performed(UnityEngine.InputSystem.InputAction.CallbackContext obj)
     {
         JumpTriggered = true;

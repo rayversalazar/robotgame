@@ -19,6 +19,11 @@ public class StatePlayerRun : BaseStatePlayer
             stateMachine.ChangeState(player.Fall);
             return;
         }
+        if (player.physics.currentDashCooldown <= 0 && player.control.DashTriggered)
+        {
+            stateMachine.ChangeState(player.Dash);
+            return;
+        }
     }
     public override void StateFixedUpdate()
     {

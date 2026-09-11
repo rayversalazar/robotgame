@@ -7,12 +7,16 @@ public class PlayerPhysics : MonoBehaviour
     [SerializeField] PlayerControl playerControl;
     [SerializeField] MainPlayer player;
 
-    [Header("Weight")]
+    [Header("Weight, Gravity, and Layer")]
     [SerializeField] float weight;
+    [SerializeField] float defaultGravity;
+    [SerializeField] int playerLayer;
+    [SerializeField] int playerImmuneLayer;
 
     [Header("Walk")]
     [SerializeField] float movementSpeed;
     [SerializeField] float weightedMovementSpeed;
+
     [Header("Jump")]
     [SerializeField] float jumpForce;
     [SerializeField] float weightedJumpForce;
@@ -26,13 +30,22 @@ public class PlayerPhysics : MonoBehaviour
     [SerializeField] float KnockbackForceY;
     [SerializeField] float setKnockbackDuration;
     public float currentKnockbackDuration;
-    [SerializeField] float weightedKnockbackForce;
-
+    [SerializeField] float weightedKnockbackForceX;
+    [SerializeField] float weightedKnockbackForceY;
 
     [Header("Ground Detection")]
     [SerializeField] Vector2 boxSize;
     [SerializeField] float castDistance;
     [SerializeField] LayerMask groundLayer;
+
+    [Header("Dash")]
+    [SerializeField] float dashforce;
+    [SerializeField] float weighteDashForce;
+    [SerializeField] float setDashDuration;
+    public float currentDashDuration;
+    [SerializeField] float setDashCooldown;
+    public float currentDashCooldown;
+
 
 
     private void Awake()
@@ -40,6 +53,10 @@ public class PlayerPhysics : MonoBehaviour
         playerControl = GetComponent<PlayerControl>();
         rb = GetComponent<Rigidbody2D>();
         player = GetComponent<MainPlayer>();
+    }
+    private void Start()
+    {
+        defaultGravity = rb.gravityScale;
     }
 
     private void Update()
@@ -51,6 +68,14 @@ public class PlayerPhysics : MonoBehaviour
         if (currentKnockbackDuration > 0)
         {
             currentKnockbackDuration-= Time.deltaTime;
+        }
+        if (currentDashDuration > 0)
+        {
+            currentDashDuration -= Time.deltaTime;
+        }
+        if (currentDashCooldown > 0) 
+        {
+            currentDashCooldown-= Time.deltaTime;
         }
     }
 
@@ -81,10 +106,28 @@ public class PlayerPhysics : MonoBehaviour
         rb.linearVelocity = Vector2.zero;
         rb.linearVelocity = new Vector2(KnockbackForceX * player.EnemyPositionXFromPlayer, KnockbackForceY);
     }
-    public void SetKnockbackDuration()
+    public void SetKnockbackDurationTimer()
     {
         currentKnockbackDuration = setKnockbackDuration;
     }
+
+    public void Dash()
+    {
+        rb.gravityScale = 0;
+        gameObject.layer = playerImmuneLayer;
+        rb.linearVelocityX = playerControl.horizontalInput * dashforce;
+    }
+    public void SetDashDurationTimer()
+    {
+        currentDashDuration = setDashDuration;
+    }
+    public void SetDashCooldownTimer()
+    {
+        rb.gravityScale = defaultGravity;
+        gameObject.layer = playerLayer;
+        currentDashCooldown = setDashCooldown;
+    }
+
     private void OnDrawGizmos()
     {
         Gizmos.color = Color.green;

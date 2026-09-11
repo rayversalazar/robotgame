@@ -15,6 +15,7 @@ public class MainPlayer : MonoBehaviour, IDamageable
     public StatePlayerJump Jump { get; private set; }
     public StatePlayerFall Fall { get; private set; }
     public StatePlayerKnockback Knockback { get; private set; }
+    public StatePlayerDash Dash { get; private set; }
 
     [Header("Attributes")]
     [SerializeField] int maxHP;
@@ -34,6 +35,7 @@ public class MainPlayer : MonoBehaviour, IDamageable
         Jump = new StatePlayerJump(this, stateMachine);
         Fall = new StatePlayerFall(this, stateMachine);
         Knockback = new StatePlayerKnockback(this, stateMachine);
+        Dash = new StatePlayerDash(this, stateMachine);
     }
 
     void Start()

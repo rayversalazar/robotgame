@@ -838,6 +838,9 @@ MonoBehaviour:
   playerControl: {fileID: 0}
   player: {fileID: 0}
   weight: 0
+  defaultGravity: 0
+  playerLayer: 7
+  playerImmuneLayer: 11
   movementSpeed: 10
   weightedMovementSpeed: 0
   jumpForce: 20
@@ -848,14 +851,21 @@ MonoBehaviour:
   hasJumped: 0
   KnockbackForceX: 15
   KnockbackForceY: 7
-  setKnockbackDuration: 0.1
+  setKnockbackDuration: 0.3
   currentKnockbackDuration: 0
-  weightedKnockbackForce: 0
+  weightedKnockbackForceX: 0
+  weightedKnockbackForceY: 0
   boxSize: {x: 1.05, y: 0.25}
   castDistance: 0.895
   groundLayer:
     serializedVersion: 2
     m_Bits: 64
+  dashforce: 40
+  weighteDashForce: 0
+  setDashDuration: 0.3
+  currentDashDuration: 0
+  setDashCooldown: 2
+  currentDashCooldown: 0
 --- !u!114 &1323766150
 MonoBehaviour:
   m_ObjectHideFlags: 0

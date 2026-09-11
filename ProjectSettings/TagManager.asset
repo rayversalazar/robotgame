@@ -16,7 +16,7 @@ TagManager:
   - Enemy
   - DamageToPlayer
   - DamageToEnemy
-  - 
+  - PlayerImmune
   - 
   - 
   - 
