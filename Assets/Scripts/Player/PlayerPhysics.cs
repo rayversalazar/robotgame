@@ -3,16 +3,31 @@ using UnityEngine;
 public class PlayerPhysics : MonoBehaviour
 {
     [Header("Main Component")]
-    public Rigidbody2D rb;
-    PlayerControl playerControl;
+    public Rigidbody2D rb { get; private set; }
+    [SerializeField] PlayerControl playerControl;
+    [SerializeField] MainPlayer player;
 
-    [Header("Attributes")]
-    [SerializeField] float movementSpeed;
-    [SerializeField] float jumpForce;
-    [SerializeField] float jumpFallDampening;
+    [Header("Weight")]
     [SerializeField] float weight;
+
+    [Header("Walk")]
+    [SerializeField] float movementSpeed;
     [SerializeField] float weightedMovementSpeed;
-    [SerializeField] float weightedjumpForce;
+    [Header("Jump")]
+    [SerializeField] float jumpForce;
+    [SerializeField] float weightedJumpForce;
+    [SerializeField] float jumpFallDampening;
+    [SerializeField] float setCoyoteJump;
+    public float currentCoyoteJump;
+    public bool hasJumped;
+
+    [Header("Knockback")]
+    [SerializeField] float KnockbackForceX;
+    [SerializeField] float KnockbackForceY;
+    [SerializeField] float setKnockbackDuration;
+    public float currentKnockbackDuration;
+    [SerializeField] float weightedKnockbackForce;
+
 
     [Header("Ground Detection")]
     [SerializeField] Vector2 boxSize;
@@ -24,16 +39,24 @@ public class PlayerPhysics : MonoBehaviour
     {
         playerControl = GetComponent<PlayerControl>();
         rb = GetComponent<Rigidbody2D>();
+        player = GetComponent<MainPlayer>();
     }
 
-    void FixedUpdate()
+    private void Update()
     {
-        Walk(playerControl.horizontalInput);
+        if (currentCoyoteJump > 0)
+        {
+            currentCoyoteJump -= Time.deltaTime;
+        }
+        if (currentKnockbackDuration > 0)
+        {
+            currentKnockbackDuration-= Time.deltaTime;
+        }
     }
 
-    public void Walk(float direction)
+    public void Walk()
     {
-        rb.linearVelocityX = movementSpeed * direction;
+        rb.linearVelocityX = movementSpeed * playerControl.horizontalInput;
     }
     public bool OnGround()
     {
@@ -42,11 +65,25 @@ public class PlayerPhysics : MonoBehaviour
     }
     public void Jump()
     {
-            rb.linearVelocityY = jumpForce;
+        rb.linearVelocityY = jumpForce;
+        hasJumped = true;
     } 
-    public void JumpEnd()
+    public void JumpCutOff()
     {
         rb.linearVelocityY *= jumpFallDampening;
+    }
+    public void SetCoyoteJumpTimer()
+    {
+        currentCoyoteJump = setCoyoteJump;
+    }
+    public void Knockback()
+    {
+        rb.linearVelocity = Vector2.zero;
+        rb.linearVelocity = new Vector2(KnockbackForceX * player.EnemyPositionXFromPlayer, KnockbackForceY);
+    }
+    public void SetKnockbackDuration()
+    {
+        currentKnockbackDuration = setKnockbackDuration;
     }
     private void OnDrawGizmos()
     {

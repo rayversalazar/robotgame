@@ -8,6 +8,7 @@ public class StatePlayerJump : BaseStatePlayer
     public override void EnterState()
     {
         player.physics.Jump();
+       
     }
 
     public override void StateUpdate()
@@ -24,4 +25,9 @@ public class StatePlayerJump : BaseStatePlayer
         }
 
     }
+    public override void StateFixedUpdate()
+    {
+        player.physics.Walk();
+    }
 }
+

@@ -1,11 +1,12 @@
 using Unity.VisualScripting;
+using UnityEditor.UIElements;
 using UnityEngine;
 
-public class MainPlayer : MonoBehaviour
+public class MainPlayer : MonoBehaviour, IDamageable
 {
     [Header("Main Components")]
-    public PlayerControl control;
-    public PlayerPhysics physics;
+    public PlayerControl control { get; private set; }
+    public PlayerPhysics physics { get; private set; }
     public PlayerStateMachine stateMachine;
 
     [Header("States")]
@@ -13,11 +14,14 @@ public class MainPlayer : MonoBehaviour
     public StatePlayerRun Run { get; private set; }
     public StatePlayerJump Jump { get; private set; }
     public StatePlayerFall Fall { get; private set; }
+    public StatePlayerKnockback Knockback { get; private set; }
 
     [Header("Attributes")]
     [SerializeField] int maxHP;
     [SerializeField] int currentHP;
     [SerializeField] int attackDamage;
+    [Header("Other Attributes")]
+    public float EnemyPositionXFromPlayer;
 
     private void Awake()
     {
@@ -29,16 +33,25 @@ public class MainPlayer : MonoBehaviour
         Run = new StatePlayerRun(this, stateMachine);
         Jump = new StatePlayerJump(this, stateMachine);
         Fall = new StatePlayerFall(this, stateMachine);
+        Knockback = new StatePlayerKnockback(this, stateMachine);
     }
 
     void Start()
     {
         stateMachine.Initialize(Idle);
-        maxHP = currentHP;
+         currentHP = maxHP;
     }
 
-    void Update()
+    public void TakeDamage(int amount)
     {
-        
+        throw new System.NotImplementedException();
+    }
+
+    public void TakeDamage(int amount, Vector2 enemyPosition)
+    {
+        EnemyPositionXFromPlayer = Mathf.Sign( transform.position.x - enemyPosition.x);
+        currentHP -= amount;
+        stateMachine.ChangeState(Knockback);
+
     }
 }
