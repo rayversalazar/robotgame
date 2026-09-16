@@ -6,7 +6,10 @@
     public override void EnterState()
     {
         player.physics.JumpCutOff();
-        player.physics.SetCoyoteJumpTimer();
+        if (!player.physics.hasJumped)
+        {    
+            player.physics.SetCoyoteJumpTimer(); 
+        }
     }
 
     public override void StateUpdate()
@@ -17,7 +20,7 @@
            player.control.currentJumpBufferTime = 0;
            return;
         }
-        if(!player.physics.hasJumped && player.physics.currentCoyoteJump > 0 && player.control.JumpTriggered)
+        if(player.physics.currentCoyoteJump > 0 && player.control.JumpTriggered)
         {
             stateMachine.ChangeState(player.Jump);
         }

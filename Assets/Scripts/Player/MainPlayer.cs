@@ -48,7 +48,12 @@ public class MainPlayer : MonoBehaviour, IDamageable
     }
     private void Update()
     {
-        if(isFacingRight && control.horizontalInput == -1)
+        FacingDirection();
+    }
+
+    private void FacingDirection()
+    {
+        if (isFacingRight && control.horizontalInput == -1)
         {
             isFacingRight = !isFacingRight;
             faceDirection = -1;
