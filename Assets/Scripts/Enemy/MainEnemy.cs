@@ -9,6 +9,8 @@ public class MainEnemy : MonoBehaviour
     [Header("States")]
     public StateEnemyIdle Idle { get; private set; }
     public StateEnemyPatrol Patrol { get; private set; }
+    public StateEnemyChase Chase { get; private set; }
+    public StateEnemyAttack Attack { get; private set; }
 
     [Header("Main Attributes")]
     [SerializeField]int enemyMaxHP;
@@ -26,7 +28,9 @@ public class MainEnemy : MonoBehaviour
 
         Idle = new StateEnemyIdle(this, stateMachine);
         Patrol = new StateEnemyPatrol(this, stateMachine);
-       
+        Chase = new StateEnemyChase(this, stateMachine);
+        Attack = new StateEnemyAttack(this, stateMachine);
+
     }
     void Start()
     {

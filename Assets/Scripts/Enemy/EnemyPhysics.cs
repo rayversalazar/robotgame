@@ -1,13 +1,20 @@
 using UnityEngine;
+using UnityEngine.UIElements;
 
 public class EnemyPhysics : MonoBehaviour
 {
     public Rigidbody2D rb;
     [SerializeField] float movementSpeed;
     [SerializeField] float direction;
-    [SerializeField] float chaseRange;
-    [SerializeField] float attackRange;
+    [SerializeField] bool isFacingRight = true;
+    [SerializeField] float chaseRadius;
+    [SerializeField] float chaseDistance;
+
+    [SerializeField] float attackRadius;
     [SerializeField] LayerMask PlayerLayer;
+    [SerializeField] Vector2 HorizontalVisionSize;
+    [SerializeField] Vector2 HorizontalVisionPosition;
+    [SerializeField] float HorizontalVisionDistance;
 
 
     private void Awake()
@@ -17,13 +24,19 @@ public class EnemyPhysics : MonoBehaviour
 
     void Start()
     {
-        
     }
 
     // Update is called once per frame
     void Update()
     {
-        
+        if(isFacingRight && direction == -1)
+        {
+            isFacingRight = !isFacingRight;
+        } 
+        else if (!isFacingRight && direction == 1)
+        {
+            isFacingRight = !isFacingRight;
+        }
     }
     public void Walk()
     {
@@ -37,12 +50,69 @@ public class EnemyPhysics : MonoBehaviour
     {
         direction *= -1;
     }
-    public void HorizontalVision()
+    public bool SeePlayerHorizontally()
     {
-
+        Vector2 origin = (Vector2)transform.position + HorizontalVisionPosition;
+        RaycastHit2D vision = Physics2D.BoxCast(
+            origin,
+            HorizontalVisionSize, 
+            0f, 
+            Vector2.right * direction,
+            HorizontalVisionDistance,
+            PlayerLayer
+        );
+        return vision.collider != null;
     }
-    public void CircularVision()
+    public void ChasePlayer()
     {
+        if (ChaseCircleSensor() == null) 
+            return;
+
+        Transform target = ChaseCircleSensor();
+        direction = Mathf.Sign( target.position.x - transform.position.x);
+        Walk();
+    }
+
+    public Transform ChaseCircleSensor()
+    {
+        RaycastHit2D sensor = Physics2D.CircleCast(transform.position, chaseRadius, Vector2.zero, 0, PlayerLayer);
+        if (sensor.collider != null)
+        {
+            return sensor.collider.transform;
+        }
+        return null;
+    }
+    public bool IsPlayerWithinAttackRange()
+    {
+        RaycastHit2D sensor = Physics2D.CircleCast(transform.position, attackRadius, Vector2.zero, 0, PlayerLayer);
+        return sensor.collider != null;
+    }
+    private void OnDrawGizmos()
+    {
+        Vector2 origin = new Vector2(
+         transform.position.x + (HorizontalVisionPosition.x * direction),
+         transform.position.y + HorizontalVisionPosition.y
+     );
+       
+        //for chase sensor
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(transform.position, chaseRadius);
+        //for horizontal vision
+            //  Draw the starting box (where the cast begins)
+            Gizmos.color = Color.yellow;
+            Gizmos.DrawWireCube(origin, HorizontalVisionSize);
+
+            // Calculate exactly where the BoxCast stops
+            Vector2 endPosition = origin + (Vector2.right * direction * HorizontalVisionDistance);
+
+            // Draw the vision line and the max range box
+            Gizmos.color = Color.red;
+            Gizmos.DrawLine(origin, endPosition);
+            Gizmos.DrawWireCube(endPosition, HorizontalVisionSize);
+        //for attack sensor
+        Gizmos.color = Color.green;
+        Gizmos.DrawWireSphere(transform.position, attackRadius);
 
     }
 }
+

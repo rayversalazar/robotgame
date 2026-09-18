@@ -1,16 +1,25 @@
-using UnityEngine;
-
-public class StateEnemyChase : MonoBehaviour
+public class StateEnemyChase : BaseStateEnemy
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    public StateEnemyChase(MainEnemy enemy, EnemyStateMachine enemyStateMachine) : base(enemy, enemyStateMachine)
     {
-        
     }
 
-    // Update is called once per frame
-    void Update()
+    public override void StateFixedUpdate()
     {
-        
+        enemy.physics.ChasePlayer();
+    }
+
+    public override void StateUpdate()
+    {
+        if (enemy.physics.ChaseCircleSensor() == null)
+        {
+            enemyStateMachine.ChangeState(enemy.Patrol);
+            return;
+        }
+        if (enemy.physics.IsPlayerWithinAttackRange() == true)
+        {
+            enemyStateMachine.ChangeState(enemy.Attack);
+            return;
+        }
     }
 }

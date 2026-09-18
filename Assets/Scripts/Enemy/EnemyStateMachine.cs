@@ -13,6 +13,7 @@ public class EnemyStateMachine : MonoBehaviour
         currentState.ExitState();
         currentState = newState;
         currentState.EnterState();
+        Debug.Log("enemy is in " + newState);
     }
     void Update()
     {

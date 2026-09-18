@@ -1,3 +1,5 @@
+using UnityEngine;
+
 public class StateEnemyPatrol : BaseStateEnemy
 {
     public StateEnemyPatrol(MainEnemy enemy, EnemyStateMachine enemyStateMachine) : base(enemy, enemyStateMachine) { }
@@ -5,7 +7,6 @@ public class StateEnemyPatrol : BaseStateEnemy
     public override void EnterState()
     {
         enemy.SetPatrolTimer();
-        enemy.physics.FlipDirection();
     }
 
     public override void StateUpdate()
@@ -13,6 +14,11 @@ public class StateEnemyPatrol : BaseStateEnemy
         if (enemy.currentPatrolDuration <= 0)
         {
             enemyStateMachine.ChangeState(enemy.Idle);
+            return;
+        }
+        if (enemy.physics.SeePlayerHorizontally())
+        {
+            enemyStateMachine.ChangeState(enemy.Chase);
             return;
         }
     }

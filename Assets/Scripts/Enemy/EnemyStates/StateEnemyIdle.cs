@@ -7,6 +7,7 @@ public class StateEnemyIdle : BaseStateEnemy
     {
         enemy.SetIdleTimer();
         enemy.physics.StopWalk();
+        enemy.physics.FlipDirection();
     }
 
     public override void StateUpdate()
@@ -14,6 +15,11 @@ public class StateEnemyIdle : BaseStateEnemy
         if (enemy.currentIdleDuration<=0)
         {
             enemyStateMachine.ChangeState(enemy.Patrol);
+            return;
+        }
+        if (enemy.physics.SeePlayerHorizontally())
+        {
+            enemyStateMachine.ChangeState(enemy.Chase);
             return;
         }
     }
