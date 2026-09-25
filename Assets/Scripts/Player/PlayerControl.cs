@@ -1,11 +1,14 @@
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class PlayerControl : MonoBehaviour
 {
     public float horizontalInput;
+    public float verticalInput;
     [SerializeField]float setJumpBufferTime;
     public float currentJumpBufferTime;
     public bool JumpTriggered { get; private set; }
+    public bool JumpTriggerCanceled { get; private set; }
     public bool DashTriggered { get; private set; }
 
     private void OnEnable()
@@ -37,7 +40,12 @@ public class PlayerControl : MonoBehaviour
 
     private void Jump_canceled(UnityEngine.InputSystem.InputAction.CallbackContext obj)
     {
+        JumpTriggerCanceled = true;
         JumpTriggered = false;
+
+    }
+    public void JumpTriggerCanceledSwitch() { 
+        JumpTriggerCanceled = !JumpTriggerCanceled;
     }
 
     private void Jump_performed(UnityEngine.InputSystem.InputAction.CallbackContext obj)
@@ -45,9 +53,13 @@ public class PlayerControl : MonoBehaviour
         JumpTriggered = true;
         currentJumpBufferTime = setJumpBufferTime;
     }
+    public bool ShiftAndSPerformed() {
+        return DashTriggered == true && verticalInput == -1f;
+    }
     void Update()
     {
-        horizontalInput = InputManager.playerAction.Movement.ReadValue<float>();
+        horizontalInput = InputManager.playerAction.HorizontalMovement.ReadValue<float>();
+        verticalInput = InputManager.playerAction.VerticalMovement.ReadValue<float>();
 
         if (currentJumpBufferTime > 0)
         {

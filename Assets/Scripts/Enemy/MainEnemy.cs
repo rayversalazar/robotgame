@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class MainEnemy : MonoBehaviour
+public class MainEnemy : MonoBehaviour, IDamageable
 {
     [Header("Main Components")]
     public EnemyPhysics physics;
@@ -57,5 +57,15 @@ public class MainEnemy : MonoBehaviour
         {
             currentPatrolDuration -= Time.deltaTime;
         }
+    }
+
+    public void TakeDamage(int amount)
+    {
+        throw new System.NotImplementedException();
+    }
+
+    public void TakeDamage(int amount, Vector2 enemyPosition)
+    {
+        throw new System.NotImplementedException();
     }
 }

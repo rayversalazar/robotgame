@@ -23,7 +23,6 @@ public class StatePlayerJump : BaseStatePlayer
             stateMachine.ChangeState(player.Fall);
             return;
         }
-
     }
     public override void StateFixedUpdate()
     {

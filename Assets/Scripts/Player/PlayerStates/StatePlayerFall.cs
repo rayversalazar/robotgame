@@ -6,9 +6,11 @@
     public override void EnterState()
     {
         player.physics.JumpCutOff();
-        if (!player.physics.hasJumped)
+
+        if (!player.physics.hasJumped)//coyote jump 
         {    
-            player.physics.SetCoyoteJumpTimer(); 
+            player.physics.SetCoyoteJumpTimer();
+            player.control.JumpTriggerCanceledSwitch();
         }
     }
 
@@ -30,10 +32,26 @@
             stateMachine.ChangeState(player.Idle);
             return;
         }
+        if (player.control.JumpTriggerCanceled && player.control.JumpTriggered && player.physics.currentAdditionalJump>0 ) {
+            player.physics.ResetMomentum();
+            player.physics.currentAdditionalJump--;
+            stateMachine.ChangeState(player.Jump);
+            return;
+        }
+        if (player.control.verticalInput==-1)
+        {
+            stateMachine.ChangeState(player.DownDash);
+            return;
+        }
+
     }
     public override void StateFixedUpdate()
     {
         player.physics.Walk();
+    }
+    public override void ExitState()
+    {
+        player.control.JumpTriggerCanceledSwitch();
     }
 }
 

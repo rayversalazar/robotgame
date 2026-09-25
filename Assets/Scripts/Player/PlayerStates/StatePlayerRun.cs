@@ -2,6 +2,11 @@
 public class StatePlayerRun : BaseStatePlayer 
 { 
     public StatePlayerRun(MainPlayer player, PlayerStateMachine stateMachine) : base(player, stateMachine) { }
+    public override void EnterState()
+    {
+        player.physics.SetAdditionalJump();
+        player.control.JumpTriggerCanceledSwitch();
+    }
     public override void StateUpdate()
     {
         if (player.control.horizontalInput == 0)
@@ -22,6 +27,11 @@ public class StatePlayerRun : BaseStatePlayer
         if (player.physics.currentDashCooldown <= 0 && player.control.DashTriggered)
         {
             stateMachine.ChangeState(player.Dash);
+            return;
+        }
+        if (player.control.JumpTriggerCanceled)
+        {
+            player.control.JumpTriggerCanceledSwitch();//double jump input buffer fix
             return;
         }
     }
