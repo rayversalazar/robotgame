@@ -7,11 +7,12 @@ public class MainPlayer : MonoBehaviour, IDamageable
     [Header("Main Components")]
     public PlayerControl control { get; private set; }
     public PlayerPhysics physics { get; private set; }
+    public Animator anim { get; private set; }
     public PlayerStateMachine stateMachine;
 
     [Header("States")]
     public StatePlayerIdle Idle { get; private set; }
-    public StatePlayerRun Run { get; private set; }
+    public StatePlayerWalk Run { get; private set; }
     public StatePlayerJump Jump { get; private set; }
     public StatePlayerFall Fall { get; private set; }
     public StatePlayerKnockback Knockback { get; private set; }
@@ -27,16 +28,20 @@ public class MainPlayer : MonoBehaviour, IDamageable
 
     [Header("Other Attributes")]
     public float EnemyPositionXFromPlayer;
-
+    [Header("Animation")]
+    public readonly int walkAnim = Animator.StringToHash("PlayerWalk");
+    public readonly int idleAnim = Animator.StringToHash("PlayerIdle");
+    public readonly int jumpAnim = Animator.StringToHash("PlayerJump");
 
     private void Awake()
     {
         control = GetComponent<PlayerControl>();
         physics = GetComponent<PlayerPhysics>();
         stateMachine = GetComponent<PlayerStateMachine>();
+        anim = GetComponent<Animator>();
 
         Idle = new StatePlayerIdle(this, stateMachine);
-        Run = new StatePlayerRun(this, stateMachine);
+        Run = new StatePlayerWalk(this, stateMachine);
         Jump = new StatePlayerJump(this, stateMachine);
         Fall = new StatePlayerFall(this, stateMachine);
         Knockback = new StatePlayerKnockback(this, stateMachine);

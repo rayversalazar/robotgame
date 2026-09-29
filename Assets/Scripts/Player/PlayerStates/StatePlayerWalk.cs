@@ -1,9 +1,10 @@
 ﻿
-public class StatePlayerRun : BaseStatePlayer 
+public class StatePlayerWalk : BaseStatePlayer 
 { 
-    public StatePlayerRun(MainPlayer player, PlayerStateMachine stateMachine) : base(player, stateMachine) { }
+    public StatePlayerWalk(MainPlayer player, PlayerStateMachine stateMachine) : base(player, stateMachine) { }
     public override void EnterState()
     {
+        player.anim.Play(player.walkAnim);
         player.physics.SetAdditionalJump();
         player.control.JumpTriggerCanceledSwitch();
     }

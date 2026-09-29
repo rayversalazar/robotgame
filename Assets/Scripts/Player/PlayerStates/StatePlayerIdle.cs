@@ -3,6 +3,7 @@
     public StatePlayerIdle (MainPlayer player, PlayerStateMachine stateMachine) : base(player, stateMachine) { }
     public override void EnterState()
     {
+        player.anim.Play(player.idleAnim);
         player.physics.SetAdditionalJump();
         player.control.JumpTriggerCanceledSwitch();
     }

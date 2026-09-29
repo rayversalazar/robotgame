@@ -7,6 +7,7 @@ public class StatePlayerJump : BaseStatePlayer
 
     public override void EnterState()
     {
+        player.anim.Play(player.jumpAnim);
         player.physics.Jump();
         player.physics.SetMinimumAirTime();
        
