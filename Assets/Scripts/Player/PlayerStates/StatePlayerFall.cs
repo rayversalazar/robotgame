@@ -32,7 +32,7 @@
             stateMachine.ChangeState(player.Idle);
             return;
         }
-        if (player.control.JumpTriggerCanceled && player.control.JumpTriggered && player.physics.currentAdditionalJump>0 ) {
+        if (player.control.JumpTriggerCanceled && player.control.JumpTriggered && player.physics.currentAdditionalJump > 0 && player.physics.currentJumpAirTime <= 0) {
             player.physics.ResetMomentum();
             player.physics.currentAdditionalJump--;
             stateMachine.ChangeState(player.Jump);
@@ -41,6 +41,11 @@
         if (player.control.verticalInput==-1)
         {
             stateMachine.ChangeState(player.DownDash);
+            return;
+        }
+        if (player.physics.WallSensor())
+        {
+            stateMachine.ChangeState(player.WallClimb);
             return;
         }
 

@@ -18,6 +18,7 @@ public class MainPlayer : MonoBehaviour, IDamageable
     public StatePlayerDash Dash { get; private set; }
     public StatePlayerDownDash DownDash { get; private set; }
     public StatePlayerBounce Bounce { get; private set; }
+    public StatePlayerWallClimb WallClimb { get; private set; }
 
     [Header("Attributes")]
     [SerializeField] int maxHP;
@@ -26,8 +27,7 @@ public class MainPlayer : MonoBehaviour, IDamageable
 
     [Header("Other Attributes")]
     public float EnemyPositionXFromPlayer;
-    [SerializeField] bool isFacingRight;
-    public float faceDirection;
+
 
     private void Awake()
     {
@@ -43,6 +43,7 @@ public class MainPlayer : MonoBehaviour, IDamageable
         Dash = new StatePlayerDash(this, stateMachine);
         DownDash = new StatePlayerDownDash(this, stateMachine);
         Bounce = new StatePlayerBounce(this, stateMachine);
+        WallClimb = new StatePlayerWallClimb(this, stateMachine);
     }
 
     void Start()
@@ -50,25 +51,6 @@ public class MainPlayer : MonoBehaviour, IDamageable
         stateMachine.Initialize(Idle);
         currentHP = maxHP;
     }
-    private void Update()
-    {
-        FacingDirection();
-    }
-
-    private void FacingDirection()
-    {
-        if (isFacingRight && control.horizontalInput == -1)
-        {
-            isFacingRight = !isFacingRight;
-            faceDirection = -1;
-        }
-        else if (!isFacingRight && control.horizontalInput == 1)
-        {
-            isFacingRight = !isFacingRight;
-            faceDirection = 1;
-        }
-    }
-
     public void TakeDamage(int amount)
     {
         throw new System.NotImplementedException();

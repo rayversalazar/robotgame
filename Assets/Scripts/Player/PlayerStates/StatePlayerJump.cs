@@ -8,6 +8,7 @@ public class StatePlayerJump : BaseStatePlayer
     public override void EnterState()
     {
         player.physics.Jump();
+        player.physics.SetMinimumAirTime();
        
     }
 
@@ -23,6 +24,11 @@ public class StatePlayerJump : BaseStatePlayer
             stateMachine.ChangeState(player.Fall);
             return;
         }
+        if (player.physics.WallSensor()) {
+            stateMachine.ChangeState(player.WallClimb);
+            return;
+        }
+        
     }
     public override void StateFixedUpdate()
     {

@@ -4,7 +4,7 @@ public class PlayerPhysics : MonoBehaviour
 {
     [Header("Main Component")]
     public Rigidbody2D rb { get; private set; }
-    [SerializeField] PlayerControl playerControl;
+    [SerializeField] PlayerControl control;
     [SerializeField] MainPlayer player;
 
     [Header("Weight, Gravity, and Layer")]
@@ -27,8 +27,8 @@ public class PlayerPhysics : MonoBehaviour
     public bool hasJumped;
     [SerializeField] int setAdditionalJump;
     public int currentAdditionalJump;
-    [SerializeField] float setJumpAirTime;
-    [SerializeField] float currentJumpAirTime;
+    [SerializeField] float setMinJumpAirTime;
+    public float currentJumpAirTime;
 
     [Header("Knockback")]
     [SerializeField] float KnockbackForceX;
@@ -39,8 +39,8 @@ public class PlayerPhysics : MonoBehaviour
     [SerializeField] float weightedKnockbackForceY;
 
     [Header("Ground Detection")]
-    [SerializeField] Vector2 boxSize;
-    [SerializeField] float castDistance;
+    [SerializeField] Vector2 groundSensorSize;
+    [SerializeField] float groundSensorCastDistance;
     [SerializeField] LayerMask groundLayer;
 
     [Header("Dash")]
@@ -51,9 +51,16 @@ public class PlayerPhysics : MonoBehaviour
     [SerializeField] float setDashCooldown;
     public float currentDashCooldown;
 
+    [Header("Wall Climb")]
+    [SerializeField] Vector2 wallSensorOrigin;
+    [SerializeField] float wallSensorCastDistance;
+    [SerializeField] LayerMask wallLayer;
+    [Header("Direction")]
+    [SerializeField] bool isFacingRight;
+    public float faceDirection;
     private void Awake()
     {
-        playerControl = GetComponent<PlayerControl>();
+        control = GetComponent<PlayerControl>();
         rb = GetComponent<Rigidbody2D>();
         player = GetComponent<MainPlayer>();
     }
@@ -81,11 +88,19 @@ public class PlayerPhysics : MonoBehaviour
         {
             currentDashCooldown -= Time.deltaTime;
         }
+        if (currentJumpAirTime > 0)
+        {
+            currentJumpAirTime -= Time.deltaTime;
+        }
+    }
+    private void FixedUpdate()
+    {
+        FacingDirection();
     }
     #region Walk
     public void Walk()
     {
-        rb.linearVelocityX = movementSpeed * playerControl.horizontalInput;
+        rb.linearVelocityX = movementSpeed * control.horizontalInput;
     }
     #endregion
     #region Player Sensors
@@ -103,11 +118,11 @@ public class PlayerPhysics : MonoBehaviour
     }
     RaycastHit2D DownDashHit()
     {
-        return Physics2D.BoxCast(transform.position, boxSize, 0f, Vector2.down, castDistance, EnemyLayer);
+        return Physics2D.BoxCast(transform.position, groundSensorSize, 0f, Vector2.down, groundSensorCastDistance, EnemyLayer);
     }
     RaycastHit2D GroundSensor()
     {
-        return Physics2D.BoxCast(transform.position, boxSize, 0f, Vector2.down, castDistance, groundLayer);
+        return Physics2D.BoxCast(transform.position, groundSensorSize, 0f, Vector2.down, groundSensorCastDistance, groundLayer);
     }
     #endregion
     #region Jump Methods
@@ -127,6 +142,9 @@ public class PlayerPhysics : MonoBehaviour
     public void SetAdditionalJump() {
         currentAdditionalJump = setAdditionalJump;
     }
+    public void SetMinimumAirTime() {
+        currentJumpAirTime = setMinJumpAirTime;
+    }
     #endregion
     #region KnockBack Methods
     public void Knockback()
@@ -144,7 +162,7 @@ public class PlayerPhysics : MonoBehaviour
     {
         PausePlayerGravity();
         SetPlayerImmune();
-        rb.linearVelocityX = player.faceDirection * dashforce;
+        rb.linearVelocityX = faceDirection * dashforce;
     }
     public void DownDash()
     {
@@ -163,7 +181,7 @@ public class PlayerPhysics : MonoBehaviour
     }
     #endregion
     #region Initialization
-    private void PausePlayerGravity()
+    public void PausePlayerGravity()
     {
         rb.gravityScale = 0;
     }
@@ -178,7 +196,7 @@ public class PlayerPhysics : MonoBehaviour
         gameObject.layer = playerLayer;
     }
 
-    private void DefaultPlayerGravity()
+    public void DefaultPlayerGravity()
     {
         rb.gravityScale = defaultGravity;
     }
@@ -187,10 +205,37 @@ public class PlayerPhysics : MonoBehaviour
         rb.linearVelocity = Vector2.zero;
     }
     #endregion
+    public bool WallSensor() {
+        RaycastHit2D hit = Physics2D.Raycast((Vector2)transform.position + wallSensorOrigin, Vector2.right * faceDirection, wallSensorCastDistance, wallLayer);
+        return hit.collider != null;
+    }
+    private void FacingDirection()
+    {
+        if (isFacingRight && control.horizontalInput == -1)
+        {
+            isFacingRight = !isFacingRight;
+            faceDirection = -1;
+        }
+        else if (!isFacingRight && control.horizontalInput == 1)
+        {
+            isFacingRight = !isFacingRight;
+            faceDirection = 1;
+        }
+    }
 
     private void OnDrawGizmos()
     {
         Gizmos.color = Color.green;
-        Gizmos.DrawWireCube(transform.position + Vector3.down * castDistance, boxSize);
+        Gizmos.DrawWireCube(transform.position + Vector3.down * groundSensorCastDistance, groundSensorSize);
+        Gizmos.color = Color.red;
+
+        // Calculate exactly where the raycast starts
+        Vector2 startPos = (Vector2)transform.position + wallSensorOrigin;
+
+        // 2. Calculate the end point (Start Position + (Direction * Distance))
+        Vector2 endPos = startPos + (Vector2.right * faceDirection * wallSensorCastDistance);
+
+        // Draw the line from the start to the end
+        Gizmos.DrawLine(startPos, endPos);
     }
 }

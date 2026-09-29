@@ -3,8 +3,8 @@
     public StatePlayerDash(MainPlayer player, PlayerStateMachine stateMachine) : base(player, stateMachine) { }
     public override void EnterState()
     {
-        player.physics.Dash();
         player.physics.SetDashDurationTimer();
+        player.physics.Dash();
     }
     public override void StateUpdate()
     {
