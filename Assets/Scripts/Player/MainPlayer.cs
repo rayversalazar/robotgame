@@ -20,6 +20,7 @@ public class MainPlayer : MonoBehaviour, IDamageable
     public StatePlayerDownDash DownDash { get; private set; }
     public StatePlayerBounce Bounce { get; private set; }
     public StatePlayerWallClimb WallClimb { get; private set; }
+    public StatePlayerWallJump WallJump { get; private set; }
 
     [Header("Attributes")]
     [SerializeField] int maxHP;
@@ -32,6 +33,7 @@ public class MainPlayer : MonoBehaviour, IDamageable
     public readonly int walkAnim = Animator.StringToHash("PlayerWalk");
     public readonly int idleAnim = Animator.StringToHash("PlayerIdle");
     public readonly int jumpAnim = Animator.StringToHash("PlayerJump");
+    public readonly int fallAnim = Animator.StringToHash("PlayerFall");
 
     private void Awake()
     {
@@ -49,6 +51,7 @@ public class MainPlayer : MonoBehaviour, IDamageable
         DownDash = new StatePlayerDownDash(this, stateMachine);
         Bounce = new StatePlayerBounce(this, stateMachine);
         WallClimb = new StatePlayerWallClimb(this, stateMachine);
+        WallJump = new StatePlayerWallJump(this, stateMachine);
     }
 
     void Start()

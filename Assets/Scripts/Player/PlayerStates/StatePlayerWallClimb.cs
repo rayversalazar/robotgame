@@ -1,4 +1,6 @@
 ﻿
+using Unity.VisualScripting;
+
 public class StatePlayerWallClimb : BaseStatePlayer 
 { 
     public StatePlayerWallClimb(MainPlayer player, PlayerStateMachine stateMachine) : base(player, stateMachine) { }
@@ -9,9 +11,20 @@ public class StatePlayerWallClimb : BaseStatePlayer
     }
     public override void StateUpdate()
     {
-        if (!player.physics.WallSensor())
+        if (player.control.currentJumpBufferTime>0 ) {
+            stateMachine.ChangeState(player.WallJump);
+            return;
+
+        }
+        if (player.physics.faceDirection*-1==player.control.horizontalInput)
         {
-            stateMachine.ChangeState(player.Idle);
+            stateMachine.ChangeState(player.Fall);
+            return;
+
+        }
+        if (player.control.JumpTriggerCanceled)
+        {
+            player.control.JumpTriggerCanceledSwitch();//double jump input buffer fix
             return;
         }
     }

@@ -8,7 +8,7 @@ public class PlayerControl : MonoBehaviour
     [SerializeField]float setJumpBufferTime;
     public float currentJumpBufferTime;
     public bool JumpTriggered { get; private set; }
-    public bool JumpTriggerCanceled { get; private set; }
+    public bool JumpTriggerCanceled { get; private set; }//use for double jump
     public bool DashTriggered { get; private set; }
 
     private void OnEnable()

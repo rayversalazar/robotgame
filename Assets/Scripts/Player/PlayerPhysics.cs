@@ -51,10 +51,15 @@ public class PlayerPhysics : MonoBehaviour
     [SerializeField] float setDashCooldown;
     public float currentDashCooldown;
 
-    [Header("Wall Climb")]
+    [Header("Wall Climb and Wall Jump")]
     [SerializeField] Vector2 wallSensorOrigin;
     [SerializeField] float wallSensorCastDistance;
     [SerializeField] LayerMask wallLayer;
+    [SerializeField] Vector2 wallJumpForce;
+    [SerializeField] float setWallJumpDuration;
+    public float currentWallJumpDuration;
+
+
     [Header("Direction")]
     [SerializeField] bool isFacingRight;
     public float faceDirection;
@@ -92,15 +97,16 @@ public class PlayerPhysics : MonoBehaviour
         {
             currentJumpAirTime -= Time.deltaTime;
         }
+        if (currentWallJumpDuration>0) {
+            currentWallJumpDuration -= Time.deltaTime;
+        }
     }
-    private void FixedUpdate()
-    {
-        FacingDirection();
-    }
+
     #region Walk
     public void Walk()
     {
         rb.linearVelocityX = movementSpeed * control.horizontalInput;
+        FacingDirection();
     }
     #endregion
     #region Player Sensors
@@ -124,6 +130,11 @@ public class PlayerPhysics : MonoBehaviour
     {
         return Physics2D.BoxCast(transform.position, groundSensorSize, 0f, Vector2.down, groundSensorCastDistance, groundLayer);
     }
+    public bool WallSensor()
+    {
+        RaycastHit2D hit = Physics2D.Raycast((Vector2)transform.position + wallSensorOrigin, Vector2.right * faceDirection, wallSensorCastDistance, wallLayer);
+        return hit.collider != null;
+    }
     #endregion
     #region Jump Methods
     public void Jump()
@@ -135,15 +146,8 @@ public class PlayerPhysics : MonoBehaviour
     {
         rb.linearVelocityY *= jumpFallDampening;
     }
-    public void SetCoyoteJumpTimer()
-    {
-        currentCoyoteJump = setCoyoteJump;
-    }
-    public void SetAdditionalJump() {
-        currentAdditionalJump = setAdditionalJump;
-    }
-    public void SetMinimumAirTime() {
-        currentJumpAirTime = setMinJumpAirTime;
+    public void WallJump() {
+        rb.linearVelocity = new Vector2(wallJumpForce.x* faceDirection * -1, wallJumpForce.y );
     }
     #endregion
     #region KnockBack Methods
@@ -169,6 +173,8 @@ public class PlayerPhysics : MonoBehaviour
         ResetMomentum();
         rb.linearVelocityY = -dashforce/1.5F;
     }
+    #endregion
+    #region Initialization
     public void SetDashDurationTimer()
     {
         currentDashDuration = setDashDuration;
@@ -179,8 +185,6 @@ public class PlayerPhysics : MonoBehaviour
         SetPlayerLayer();
         currentDashCooldown = setDashCooldown;
     }
-    #endregion
-    #region Initialization
     public void PausePlayerGravity()
     {
         rb.gravityScale = 0;
@@ -204,10 +208,15 @@ public class PlayerPhysics : MonoBehaviour
     public void ResetMomentum() {
         rb.linearVelocity = Vector2.zero;
     }
-    #endregion
-    public bool WallSensor() {
-        RaycastHit2D hit = Physics2D.Raycast((Vector2)transform.position + wallSensorOrigin, Vector2.right * faceDirection, wallSensorCastDistance, wallLayer);
-        return hit.collider != null;
+    public void SetCoyoteJumpTimer()
+    {
+        currentCoyoteJump = setCoyoteJump;
+    }
+    public void SetAdditionalJump() {
+        currentAdditionalJump = setAdditionalJump;
+    }
+    public void SetMinimumAirTime() {
+        currentJumpAirTime = setMinJumpAirTime;
     }
     private void FacingDirection()
     {
@@ -222,6 +231,11 @@ public class PlayerPhysics : MonoBehaviour
             faceDirection = 1;
         }
     }
+    public void SetWallJumpDurationTimer() {
+        currentWallJumpDuration = setWallJumpDuration;
+    }
+    #endregion
+    
 
     private void OnDrawGizmos()
     {

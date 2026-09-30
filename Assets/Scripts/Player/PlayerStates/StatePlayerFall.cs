@@ -5,6 +5,7 @@
 
     public override void EnterState()
     {
+        player.anim.Play(player.fallAnim);
         player.physics.JumpCutOff();
 
         if (!player.physics.hasJumped)//coyote jump 
@@ -32,7 +33,7 @@
             stateMachine.ChangeState(player.Idle);
             return;
         }
-        if (player.control.JumpTriggerCanceled && player.control.JumpTriggered && player.physics.currentAdditionalJump > 0 && player.physics.currentJumpAirTime <= 0) {
+        if (player.physics.hasJumped && player.control.JumpTriggerCanceled && player.control.JumpTriggered && player.physics.currentAdditionalJump > 0 && player.physics.currentJumpAirTime <= 0) {
             player.physics.ResetMomentum();
             player.physics.currentAdditionalJump--;
             stateMachine.ChangeState(player.Jump);
