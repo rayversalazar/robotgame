@@ -34,6 +34,8 @@ public class MainPlayer : MonoBehaviour, IDamageable
     public readonly int idleAnim = Animator.StringToHash("PlayerIdle");
     public readonly int jumpAnim = Animator.StringToHash("PlayerJump");
     public readonly int fallAnim = Animator.StringToHash("PlayerFall");
+    [Header("Interact")]
+    [SerializeField] IInteractable interact;
 
     private void Awake()
     {
@@ -63,6 +65,19 @@ public class MainPlayer : MonoBehaviour, IDamageable
     {
         throw new System.NotImplementedException();
     }
+    private void OnEnable()
+    {
+        InputManager.playerAction.Interact.performed += Interact_performed;
+    }
+    private void OnDisable()
+    {
+        InputManager.playerAction.Interact.performed -= Interact_performed;
+    }
+
+    private void Interact_performed(UnityEngine.InputSystem.InputAction.CallbackContext obj)
+    {
+        if(interact!=null) interact.InteractObject();
+    }
 
     public void TakeDamage(int amount, Vector2 enemyPosition)
     {
@@ -70,5 +85,15 @@ public class MainPlayer : MonoBehaviour, IDamageable
         currentHP -= amount;
         stateMachine.ChangeState(Knockback);
 
+    }
+    private void OnTriggerEnter2D(Collider2D collision)
+    {
+        if (collision.GetComponent<Interact>()!=null) {
+            interact = collision.GetComponent<Interact>();
+        }
+    }
+    private void OnTriggerExit2D(Collider2D collision)
+    {
+        interact = null;
     }
 }
