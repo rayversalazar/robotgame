@@ -33,7 +33,13 @@
             stateMachine.ChangeState(player.Idle);
             return;
         }
-        if (player.physics.hasJumped && player.control.JumpTriggerCanceled && player.control.JumpTriggered && player.physics.currentAdditionalJump > 0 && player.physics.currentJumpAirTime <= 0) {
+        if (player.physics.hasJumped && 
+            player.control.JumpTriggerCanceled && 
+            player.control.JumpTriggered && 
+            player.physics.currentAdditionalJump > 0 
+            && player.physics.currentJumpAirTime <= 0
+            && player.CanDoubleJump) 
+        {
             player.physics.ResetMomentum();
             player.physics.currentAdditionalJump--;
             stateMachine.ChangeState(player.Jump);

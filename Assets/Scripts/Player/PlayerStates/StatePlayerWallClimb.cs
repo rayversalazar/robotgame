@@ -4,6 +4,10 @@ using Unity.VisualScripting;
 public class StatePlayerWallClimb : BaseStatePlayer 
 { 
     public StatePlayerWallClimb(MainPlayer player, PlayerStateMachine stateMachine) : base(player, stateMachine) { }
+    public override bool CanEnter()
+    {
+        return player.CanWallClimb;
+    }
     public override void EnterState()
     {
         player.physics.PausePlayerGravity();

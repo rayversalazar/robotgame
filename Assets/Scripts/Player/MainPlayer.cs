@@ -4,6 +4,8 @@ using UnityEngine;
 
 public class MainPlayer : MonoBehaviour, IDamageable
 {
+    public static MainPlayer Instance { get; private set; }
+
     [Header("Main Components")]
     public PlayerControl control { get; private set; }
     public PlayerPhysics physics { get; private set; }
@@ -21,6 +23,12 @@ public class MainPlayer : MonoBehaviour, IDamageable
     public StatePlayerBounce Bounce { get; private set; }
     public StatePlayerWallClimb WallClimb { get; private set; }
     public StatePlayerWallJump WallJump { get; private set; }
+    [Header("Abilities")]
+    [SerializeField] private bool _canJump;
+    [SerializeField] private bool _canDash;
+    [SerializeField] private bool _canDownDash;
+    [SerializeField] private bool _canWallClimb;
+    [SerializeField] private bool _canDoubleJump;
 
     [Header("Attributes")]
     [SerializeField] int maxHP;
@@ -95,5 +103,53 @@ public class MainPlayer : MonoBehaviour, IDamageable
     private void OnTriggerExit2D(Collider2D collision)
     {
         interact = null;
+    }
+    public bool CanJump
+    {
+        get { return _canJump; }
+        set {
+            _canJump = value;
+            if (value) { }
+            else { }
+        }
+    }
+    public bool CanDash
+    {
+        get { return _canDash; }
+        set
+        {
+            _canDash = value;
+            if (value) { }
+            else { }
+        }
+    }
+    public bool CanDownDash
+    {
+        get { return _canDownDash; }
+        set
+        {
+            _canDownDash = value;
+            if (value) { }
+            else { }
+        }
+    }
+    public bool CanDoubleJump {
+        get { return _canDoubleJump; }
+        set
+        {
+            _canDoubleJump = value;
+            if (value) { }
+            else { }
+        }
+    }
+    public bool CanWallClimb {
+        get { return _canWallClimb; }
+        set
+        {
+            _canWallClimb = value;
+            if (value) { }
+            else { }
+        }
+
     }
 }

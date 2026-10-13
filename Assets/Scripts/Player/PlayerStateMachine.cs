@@ -11,6 +11,9 @@ public class PlayerStateMachine : MonoBehaviour
     }
     public void ChangeState(BaseStatePlayer newState)
     {
+        if (newState.CanEnter() == false) {
+            return;
+        }
         currentState.ExitState();
         currentState = newState;
         currentState.EnterState();

@@ -7,6 +7,7 @@ public abstract class BaseStatePlayer
         this.player = player;
         this.stateMachine = stateMachine;
     }
+    public virtual bool CanEnter() { return true; }
     public virtual void EnterState() { }
     public virtual void StateUpdate() { }
     public virtual void StateFixedUpdate() { }

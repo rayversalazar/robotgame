@@ -3,6 +3,10 @@
 public class StatePlayerDownDash: BaseStatePlayer 
 { 
     public StatePlayerDownDash(MainPlayer player, PlayerStateMachine stateMachine) : base(player, stateMachine) { }
+    public override bool CanEnter()
+    {
+        return player.CanDownDash;
+    }
     public override void EnterState()
     {
         player.physics.DownDash();

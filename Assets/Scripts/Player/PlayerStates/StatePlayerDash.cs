@@ -1,6 +1,10 @@
 ﻿public class StatePlayerDash: BaseStatePlayer 
 { 
     public StatePlayerDash(MainPlayer player, PlayerStateMachine stateMachine) : base(player, stateMachine) { }
+    public override bool CanEnter()
+    {
+        return player.CanDash;
+    }
     public override void EnterState()
     {
         player.physics.SetDashDurationTimer();

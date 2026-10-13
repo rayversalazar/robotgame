@@ -4,6 +4,7 @@ using static UnityEditor.Experimental.GraphView.GraphView;
 public class StatePlayerWallJump : BaseStatePlayer 
 { 
     public StatePlayerWallJump(MainPlayer player, PlayerStateMachine stateMachine) : base(player, stateMachine) { }
+
     public override void EnterState()
     {
         player.physics.SetWallJumpDurationTimer();
