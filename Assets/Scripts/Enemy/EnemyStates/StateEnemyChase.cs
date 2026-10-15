@@ -1,8 +1,7 @@
 public class StateEnemyChase : BaseStateEnemy
 {
-    public StateEnemyChase(MainEnemy enemy, EnemyStateMachine enemyStateMachine) : base(enemy, enemyStateMachine)
-    {
-    }
+    public StateEnemyChase(MainEnemy enemy, EnemyStateMachine enemyStateMachine) : base(enemy, enemyStateMachine) {}
+    
 
     public override void StateFixedUpdate()
     {
@@ -20,6 +19,9 @@ public class StateEnemyChase : BaseStateEnemy
         {
             enemyStateMachine.ChangeState(enemy.Attack);
             return;
+        }
+        if (enemy.physics.IsPlayerOutsideAttackRangeInX() == false) {
+            enemy.physics.StopWalk();
         }
     }
 }

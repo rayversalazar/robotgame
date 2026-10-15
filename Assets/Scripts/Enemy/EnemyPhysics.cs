@@ -6,6 +6,8 @@ public class EnemyPhysics : MonoBehaviour
     public Rigidbody2D rb;
     [SerializeField] float movementSpeed;
     [SerializeField] float direction;
+    [SerializeField] float distanceXFromTarget;
+    [SerializeField] Transform targetPosition;
     [SerializeField] bool isFacingRight = true;
     [SerializeField] float chaseRadius;
     [SerializeField] float chaseDistance;
@@ -24,6 +26,7 @@ public class EnemyPhysics : MonoBehaviour
 
     void Start()
     {
+        targetPosition = GameObject.FindWithTag("Player").GetComponent<Transform>();
     }
 
     // Update is called once per frame
@@ -65,19 +68,28 @@ public class EnemyPhysics : MonoBehaviour
     }
     public void ChasePlayer()
     {
-        if (ChaseCircleSensor() == null) 
+        if (ChaseCircleSensor() == null)
             return;
-
-        Transform target = ChaseCircleSensor();
-        direction = Mathf.Sign( target.position.x - transform.position.x);
+        targetPosition = ChaseCircleSensor();
+        TargetDirection(targetPosition);
         Walk();
     }
 
+    private float TargetDirection(Transform target)
+    {
+        direction = Mathf.Sign(target.position.x - transform.position.x);
+        return direction;
+    }
+    private void TargetDistance()
+    {
+        distanceXFromTarget = Mathf.Abs(targetPosition.position.x - transform.position.x);
+    }
     public Transform ChaseCircleSensor()
     {
         RaycastHit2D sensor = Physics2D.CircleCast(transform.position, chaseRadius, Vector2.zero, 0, PlayerLayer);
         if (sensor.collider != null)
         {
+
             return sensor.collider.transform;
         }
         return null;
@@ -86,6 +98,14 @@ public class EnemyPhysics : MonoBehaviour
     {
         RaycastHit2D sensor = Physics2D.CircleCast(transform.position, attackRadius, Vector2.zero, 0, PlayerLayer);
         return sensor.collider != null;
+    }
+    public bool IsPlayerOutsideAttackRangeInX()//fix for rapid flipping when player is in the middle
+    {
+        TargetDistance();
+        return distanceXFromTarget>attackRadius/2;
+    }
+    public void Knockback() {
+        rb.linearVelocity = new Vector2(15 * TargetDirection(targetPosition)*-1, 7);
     }
     private void OnDrawGizmos()
     {

@@ -17,9 +17,14 @@
             stateMachine.ChangeState(player.Idle);
             return;
         }
+        if (player.enemyWasHit){
+            player.physics.SlowDownDash();
+            player.EnemyWasHitReset();
+        }
     }
     public override void ExitState()
     {
         player.physics.SetDashCooldownTimer();
+        player.EnemiesHitSetClear();
     }
 }

@@ -11,7 +11,7 @@ public class StatePlayerJump : BaseStatePlayer
     {
         player.anim.Play(player.jumpAnim);
         player.physics.Jump();
-        player.physics.SetMinimumAirTime();
+
        
     }
 

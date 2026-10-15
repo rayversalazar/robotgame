@@ -13,6 +13,7 @@
             player.physics.SetCoyoteJumpTimer();
             player.control.JumpTriggerCanceledSwitch();
         }
+
     }
 
     public override void StateUpdate()
@@ -37,7 +38,6 @@
             player.control.JumpTriggerCanceled && 
             player.control.JumpTriggered && 
             player.physics.currentAdditionalJump > 0 
-            && player.physics.currentJumpAirTime <= 0
             && player.CanDoubleJump) 
         {
             player.physics.ResetMomentum();

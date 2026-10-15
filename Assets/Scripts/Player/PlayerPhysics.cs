@@ -12,6 +12,7 @@ public class PlayerPhysics : MonoBehaviour
     [SerializeField] float defaultGravity;
     [SerializeField] int playerLayer;
     [SerializeField] int playerImmuneLayer;
+    public int damageToEnemyLayer;
     [SerializeField] LayerMask EnemyLayer;
 
     [Header("Walk")]
@@ -27,8 +28,6 @@ public class PlayerPhysics : MonoBehaviour
     public bool hasJumped;
     [SerializeField] int setAdditionalJump;
     public int currentAdditionalJump;
-    [SerializeField] float setMinJumpAirTime;
-    public float currentJumpAirTime;
 
     [Header("Knockback")]
     [SerializeField] float KnockbackForceX;
@@ -92,10 +91,6 @@ public class PlayerPhysics : MonoBehaviour
         if (currentDashCooldown > 0)
         {
             currentDashCooldown -= Time.deltaTime;
-        }
-        if (currentJumpAirTime > 0)
-        {
-            currentJumpAirTime -= Time.deltaTime;
         }
         if (currentWallJumpDuration>0) {
             currentWallJumpDuration -= Time.deltaTime;
@@ -165,12 +160,16 @@ public class PlayerPhysics : MonoBehaviour
     public void Dash()
     {
         PausePlayerGravity();
-        SetPlayerImmune();
+        SetDamageToEnemyLayer();
         rb.linearVelocityX = faceDirection * dashforce;
+    }
+    public void SlowDownDash() {
+        rb.linearVelocityX /= 2f;
     }
     public void DownDash()
     {
         ResetMomentum();
+        SetDamageToEnemyLayer();
         rb.linearVelocityY = -dashforce/1.5F;
     }
     #endregion
@@ -195,9 +194,12 @@ public class PlayerPhysics : MonoBehaviour
         gameObject.layer = playerImmuneLayer;
     }
 
-    private void SetPlayerLayer()
+    public void SetPlayerLayer()
     {
         gameObject.layer = playerLayer;
+    }
+    private void SetDamageToEnemyLayer() {
+        gameObject.layer = damageToEnemyLayer;
     }
 
     public void DefaultPlayerGravity()
@@ -215,9 +217,6 @@ public class PlayerPhysics : MonoBehaviour
     public void SetAdditionalJump() {
         currentAdditionalJump = setAdditionalJump;
     }
-    public void SetMinimumAirTime() {
-        currentJumpAirTime = setMinJumpAirTime;
-    }
     private void FacingDirection()
     {
         if (isFacingRight && control.horizontalInput == -1)
@@ -234,8 +233,7 @@ public class PlayerPhysics : MonoBehaviour
     public void SetWallJumpDurationTimer() {
         currentWallJumpDuration = setWallJumpDuration;
     }
-    #endregion
-    
+    #endregion  
 
     private void OnDrawGizmos()
     {

@@ -19,9 +19,17 @@
             player.control.JumpTriggerCanceledSwitch();//double jump input buffer fix
             return;
         }
+        if (player.enemyWasHit)
+        {
+            player.EnemyWasHitReset();
+        }
     }
     public override void StateFixedUpdate()
     {
         player.physics.Walk();
+    }
+    public override void ExitState()
+    {
+        player.EnemiesHitSetClear();
     }
 }

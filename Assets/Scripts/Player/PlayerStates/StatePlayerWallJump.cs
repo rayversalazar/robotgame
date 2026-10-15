@@ -29,10 +29,4 @@ public class StatePlayerWallJump : BaseStatePlayer
             return;
         }
     }
-    public override void StateFixedUpdate()
-    {
-    }
-    public override void ExitState()
-    {
-    }
 }

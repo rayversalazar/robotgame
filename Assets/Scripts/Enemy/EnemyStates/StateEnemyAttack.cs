@@ -8,7 +8,7 @@ public class StateEnemyAttack : BaseStateEnemy
 
     public override void StateUpdate()
     {
-        if (enemy.physics.IsPlayerWithinAttackRange() == false)
+        if (enemy.physics.IsPlayerWithinAttackRange() == false && enemy.physics.IsPlayerOutsideAttackRangeInX())
         {
             enemyStateMachine.ChangeState(enemy.Chase);
             return;

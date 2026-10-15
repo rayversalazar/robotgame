@@ -1,5 +1,4 @@
-using Unity.VisualScripting;
-using UnityEditor.UIElements;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class MainPlayer : MonoBehaviour, IDamageable
@@ -37,6 +36,8 @@ public class MainPlayer : MonoBehaviour, IDamageable
 
     [Header("Other Attributes")]
     public float EnemyPositionXFromPlayer;
+    public HashSet<Collider2D> enemiesHit = new HashSet<Collider2D>();
+    public bool enemyWasHit;
     [Header("Animation")]
     public readonly int walkAnim = Animator.StringToHash("PlayerWalk");
     public readonly int idleAnim = Animator.StringToHash("PlayerIdle");
@@ -84,21 +85,35 @@ public class MainPlayer : MonoBehaviour, IDamageable
 
     private void Interact_performed(UnityEngine.InputSystem.InputAction.CallbackContext obj)
     {
-        if(interact!=null) interact.InteractObject();
+        if (interact != null) interact.InteractObject();
     }
 
     public void TakeDamage(int amount, Vector2 enemyPosition)
     {
-        EnemyPositionXFromPlayer = Mathf.Sign( transform.position.x - enemyPosition.x);
+        EnemyPositionXFromPlayer = Mathf.Sign(transform.position.x - enemyPosition.x);
         currentHP -= amount;
         stateMachine.ChangeState(Knockback);
 
+    }
+    public void EnemiesHitSetClear(){
+        enemiesHit.Clear();
     }
     private void OnTriggerEnter2D(Collider2D collision)
     {
         if (collision.GetComponent<Interact>()!=null) {
             interact = collision.GetComponent<Interact>();
         }
+        if (gameObject.layer == physics.damageToEnemyLayer) {
+            if (!enemiesHit.Add(collision)) return;
+            IDamageable enemy = collision.GetComponent<IDamageable>();
+            if (enemy != null) {
+                enemyWasHit = true;
+                enemy.TakeDamage(attackDamage);
+            }
+        }
+    }
+    public void EnemyWasHitReset() {
+        enemyWasHit = false;
     }
     private void OnTriggerExit2D(Collider2D collision)
     {
