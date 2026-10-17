@@ -1,6 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
-
+public enum AbilityType
+{
+    None,
+    Jump,
+    Dash,
+    DownDash,
+    DoubleJump,
+    WallClimb
+}
 public class MainPlayer : MonoBehaviour, IDamageable
 {
     public static MainPlayer Instance { get; private set; }
@@ -38,14 +46,13 @@ public class MainPlayer : MonoBehaviour, IDamageable
     [Header("Other Attributes")]
     public float EnemyPositionXFromPlayer;
     public HashSet<Collider2D> enemiesHit = new HashSet<Collider2D>();
+    public HashSet<BaseItemDrop> itemDrops = new HashSet<BaseItemDrop>();
     public bool enemyWasHit;
     [Header("Animation")]
     public readonly int walkAnim = Animator.StringToHash("PlayerWalk");
     public readonly int idleAnim = Animator.StringToHash("PlayerIdle");
     public readonly int jumpAnim = Animator.StringToHash("PlayerJump");
     public readonly int fallAnim = Animator.StringToHash("PlayerFall");
-    [Header("Interact")]
-    [SerializeField] BaseInteract interact;
 
     private void Awake()
     {
@@ -86,9 +93,40 @@ public class MainPlayer : MonoBehaviour, IDamageable
 
     private void Interact_performed(UnityEngine.InputSystem.InputAction.CallbackContext obj)
     {
-        if (interact != null) interact.InteractObject(this);
-    }
+        if (itemDrops.Count>0) {
+            // 1. Create a temporary copy of the HashSet
+            List<BaseItemDrop> itemsToCollect = new List<BaseItemDrop>(itemDrops);
 
+            // 2. Loop through the safe copy. 
+            // Note: Use BaseItemDrop here, not BaseInteract.
+            foreach (BaseItemDrop item in itemsToCollect)
+            {
+                if (item != null) item.InteractObject(this);
+            }
+        }
+    }
+    public void UnlockAbilities(AbilityType ability) {
+        switch (ability)
+        {
+            case AbilityType.None:
+                break;
+            case AbilityType.Jump:
+                CanJump = true;
+                break;
+            case AbilityType.Dash:
+                CanDash = true;
+                break;
+            case AbilityType.DownDash:
+                CanDownDash = true;
+                break;
+            case AbilityType.DoubleJump:
+                CanDoubleJump = true;
+                break;
+            case AbilityType.WallClimb:
+                CanWallClimb = true;
+                break;
+        }
+    }
     public void TakeDamage(int amount, Vector2 enemyPosition)
     {
         EnemyPositionXFromPlayer = Mathf.Sign(transform.position.x - enemyPosition.x);
@@ -101,9 +139,11 @@ public class MainPlayer : MonoBehaviour, IDamageable
     }
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        if (collision.GetComponent<BaseInteract>()!=null) {
-            interact = collision.GetComponent<BaseInteract>();
+        BaseItemDrop foundItem = collision.GetComponent<BaseItemDrop>();
+        if (foundItem!=null) {
+            itemDrops.Add(foundItem);
         }
+
         if (gameObject.layer == physics.damageToEnemyLayer) {
             if (!enemiesHit.Add(collision)) return;
             IDamageable enemy = collision.GetComponent<IDamageable>();
@@ -118,7 +158,12 @@ public class MainPlayer : MonoBehaviour, IDamageable
     }
     private void OnTriggerExit2D(Collider2D collision)
     {
-        interact = null;
+        // 1. Remove Loot instantly when walking away
+        BaseItemDrop foundItem = collision.GetComponent<BaseItemDrop>();
+        if (foundItem != null)
+        {
+            itemDrops.Remove(foundItem);
+        }
     }
     public bool CanJump
     {
