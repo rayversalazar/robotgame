@@ -33,6 +33,7 @@ public class MainPlayer : MonoBehaviour, IDamageable
     [SerializeField] int maxHP;
     [SerializeField] int currentHP;
     [SerializeField] int attackDamage;
+    public int scraps;
 
     [Header("Other Attributes")]
     public float EnemyPositionXFromPlayer;
@@ -44,7 +45,7 @@ public class MainPlayer : MonoBehaviour, IDamageable
     public readonly int jumpAnim = Animator.StringToHash("PlayerJump");
     public readonly int fallAnim = Animator.StringToHash("PlayerFall");
     [Header("Interact")]
-    [SerializeField] IInteractable interact;
+    [SerializeField] BaseInteract interact;
 
     private void Awake()
     {
@@ -85,7 +86,7 @@ public class MainPlayer : MonoBehaviour, IDamageable
 
     private void Interact_performed(UnityEngine.InputSystem.InputAction.CallbackContext obj)
     {
-        if (interact != null) interact.InteractObject();
+        if (interact != null) interact.InteractObject(this);
     }
 
     public void TakeDamage(int amount, Vector2 enemyPosition)
@@ -100,8 +101,8 @@ public class MainPlayer : MonoBehaviour, IDamageable
     }
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        if (collision.GetComponent<Interact>()!=null) {
-            interact = collision.GetComponent<Interact>();
+        if (collision.GetComponent<BaseInteract>()!=null) {
+            interact = collision.GetComponent<BaseInteract>();
         }
         if (gameObject.layer == physics.damageToEnemyLayer) {
             if (!enemiesHit.Add(collision)) return;
