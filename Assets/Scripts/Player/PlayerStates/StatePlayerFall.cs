@@ -50,6 +50,9 @@
             stateMachine.ChangeState(player.DownDash);
             return;
         }
+        if (player.control.verticalInput == 1) {
+            stateMachine.ChangeState(player.Hover);
+        }
         if (player.physics.WallSensor())
         {
             stateMachine.ChangeState(player.WallClimb);

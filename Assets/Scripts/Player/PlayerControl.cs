@@ -27,15 +27,12 @@ public class PlayerControl : MonoBehaviour
     }
     private void Dash_canceled(UnityEngine.InputSystem.InputAction.CallbackContext obj)
     {
-        Debug.Log("dash canceled");
         DashTriggered = false;
     }
 
     private void Dash_performed(UnityEngine.InputSystem.InputAction.CallbackContext obj)
     {
         DashTriggered = true;
-        Debug.Log("dash pressed");
-
     }
 
     private void Jump_canceled(UnityEngine.InputSystem.InputAction.CallbackContext obj)

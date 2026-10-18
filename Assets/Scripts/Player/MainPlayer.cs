@@ -7,18 +7,17 @@ public enum AbilityType
     Dash,
     DownDash,
     DoubleJump,
-    WallClimb
+    WallClimb,
+    Hover
 }
 public class MainPlayer : MonoBehaviour, IDamageable
 {
     public static MainPlayer Instance { get; private set; }
-
     [Header("Main Components")]
     public PlayerControl control { get; private set; }
     public PlayerPhysics physics { get; private set; }
     public Animator anim { get; private set; }
     public PlayerStateMachine stateMachine;
-
     [Header("States")]
     public StatePlayerIdle Idle { get; private set; }
     public StatePlayerWalk Run { get; private set; }
@@ -30,6 +29,7 @@ public class MainPlayer : MonoBehaviour, IDamageable
     public StatePlayerBounce Bounce { get; private set; }
     public StatePlayerWallClimb WallClimb { get; private set; }
     public StatePlayerWallJump WallJump { get; private set; }
+    public StatePlayerHover Hover { get; private set; }
     [Header("Abilities")]
     [SerializeField] private bool _canJump;
     [SerializeField] int jumpWeight;
@@ -37,18 +37,15 @@ public class MainPlayer : MonoBehaviour, IDamageable
     [SerializeField] int dashWeight;
     [SerializeField] private bool _canDownDash;
     [SerializeField] int downDashWeight;
-
     [SerializeField] private bool _canWallClimb;
     [SerializeField] int wallJumpWeight;
-
     [SerializeField] private bool _canDoubleJump;
-
+    [SerializeField] private bool _canHover;
     [Header("Attributes")]
     [SerializeField] int maxHP;
     [SerializeField] int currentHP;
     [SerializeField] int attackDamage;
     public int scraps;
-
     [Header("Other Attributes")]
     public float EnemyPositionXFromPlayer;
     public HashSet<Collider2D> enemiesHit = new HashSet<Collider2D>();
@@ -84,6 +81,7 @@ public class MainPlayer : MonoBehaviour, IDamageable
         Bounce = new StatePlayerBounce(this, stateMachine);
         WallClimb = new StatePlayerWallClimb(this, stateMachine);
         WallJump = new StatePlayerWallJump(this, stateMachine);
+        Hover = new StatePlayerHover(this, stateMachine);
     }
 
     void Start()
@@ -107,11 +105,7 @@ public class MainPlayer : MonoBehaviour, IDamageable
     private void Interact_performed(UnityEngine.InputSystem.InputAction.CallbackContext obj)
     {
         if (itemDrops.Count>0) {
-            // 1. Create a temporary copy of the HashSet
             List<BaseItemDrop> itemsToCollect = new List<BaseItemDrop>(itemDrops);
-
-            // 2. Loop through the safe copy. 
-            // Note: Use BaseItemDrop here, not BaseInteract.
             foreach (BaseItemDrop item in itemsToCollect)
             {
                 if (item != null) item.InteractObject(this);
@@ -228,6 +222,17 @@ public class MainPlayer : MonoBehaviour, IDamageable
         private set
         {
             _canWallClimb = value;
+            if (value) { }
+            else { }
+        }
+
+    }
+    public bool CanHover
+    {
+        get { return _canHover; }
+        private set
+        {
+            _canHover = value;
             if (value) { }
             else { }
         }

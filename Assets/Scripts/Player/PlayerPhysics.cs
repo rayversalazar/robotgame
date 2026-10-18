@@ -6,7 +6,6 @@ public class PlayerPhysics : MonoBehaviour
     public Rigidbody2D rb { get; private set; }
     [SerializeField] PlayerControl control;
     [SerializeField] MainPlayer player;
-
     [Header("Weight, Gravity, and Layer")]
     [SerializeField] public float weight;
     [SerializeField] float defaultGravity;
@@ -14,11 +13,9 @@ public class PlayerPhysics : MonoBehaviour
     [SerializeField] int playerImmuneLayer;
     public int damageToEnemyLayer;
     [SerializeField] LayerMask EnemyLayer;
-
     [Header("Walk")]
     [SerializeField] float movementSpeed;
     [SerializeField] float weightedMovementSpeed;
-
     [Header("Jump")]
     [SerializeField] float jumpForce;
     [SerializeField] float weightedJumpForce;
@@ -28,7 +25,6 @@ public class PlayerPhysics : MonoBehaviour
     public bool hasJumped;
     [SerializeField] int setAdditionalJump;
     public int currentAdditionalJump;
-
     [Header("Knockback")]
     [SerializeField] float KnockbackForceX;
     [SerializeField] float KnockbackForceY;
@@ -36,12 +32,10 @@ public class PlayerPhysics : MonoBehaviour
     public float currentKnockbackDuration;
     [SerializeField] float weightedKnockbackForceX;
     [SerializeField] float weightedKnockbackForceY;
-
     [Header("Ground Detection")]
     [SerializeField] Vector2 groundSensorSize;
     [SerializeField] float groundSensorCastDistance;
     [SerializeField] LayerMask groundLayer;
-
     [Header("Dash")]
     [SerializeField] float dashforce;
     [SerializeField] float weighteDashForce;
@@ -49,7 +43,6 @@ public class PlayerPhysics : MonoBehaviour
     public float currentDashDuration;
     [SerializeField] float setDashCooldown;
     public float currentDashCooldown;
-
     [Header("Wall Climb and Wall Jump")]
     [SerializeField] Vector2 wallSensorOrigin;
     [SerializeField] float wallSensorCastDistance;
@@ -57,8 +50,9 @@ public class PlayerPhysics : MonoBehaviour
     [SerializeField] Vector2 wallJumpForce;
     [SerializeField] float setWallJumpDuration;
     public float currentWallJumpDuration;
-
-
+    [Header("Wall Climb and Wall Jump")]
+    [SerializeField] float hoverXSpeed;
+    [SerializeField] float hoverYDampening;
     [Header("Direction")]
     [SerializeField] bool isFacingRight;
     public float faceDirection;
@@ -97,14 +91,11 @@ public class PlayerPhysics : MonoBehaviour
         }
     }
 
-    #region Walk
     public void Walk()
     {
         rb.linearVelocityX = movementSpeed * control.horizontalInput;
         FacingDirection();
     }
-    #endregion
-    #region Player Sensors
     public bool OnGround()
     {
         RaycastHit2D hit = GroundSensor();
@@ -130,8 +121,6 @@ public class PlayerPhysics : MonoBehaviour
         RaycastHit2D hit = Physics2D.Raycast((Vector2)transform.position + wallSensorOrigin, Vector2.right * faceDirection, wallSensorCastDistance, wallLayer);
         return hit.collider != null;
     }
-    #endregion
-    #region Jump Methods
     public void Jump()
     {
         rb.linearVelocityY = jumpForce;
@@ -144,8 +133,6 @@ public class PlayerPhysics : MonoBehaviour
     public void WallJump() {
         rb.linearVelocity = new Vector2(wallJumpForce.x* faceDirection * -1, wallJumpForce.y );
     }
-    #endregion
-    #region KnockBack Methods
     public void Knockback()
     {
         ResetMomentum();
@@ -155,8 +142,6 @@ public class PlayerPhysics : MonoBehaviour
     {
         currentKnockbackDuration = setKnockbackDuration;
     }
-    #endregion
-    #region Dash Methods
     public void Dash()
     {
         PausePlayerGravity();
@@ -172,8 +157,6 @@ public class PlayerPhysics : MonoBehaviour
         SetDamageToEnemyLayer();
         rb.linearVelocityY = -dashforce/1.5F;
     }
-    #endregion
-    #region Initialization
     public void SetDashDurationTimer()
     {
         currentDashDuration = setDashDuration;
@@ -188,12 +171,10 @@ public class PlayerPhysics : MonoBehaviour
     {
         rb.gravityScale = 0;
     }
-
     private void SetPlayerImmune()
     {
         gameObject.layer = playerImmuneLayer;
     }
-
     public void SetPlayerLayer()
     {
         gameObject.layer = playerLayer;
@@ -201,12 +182,10 @@ public class PlayerPhysics : MonoBehaviour
     private void SetDamageToEnemyLayer() {
         gameObject.layer = damageToEnemyLayer;
     }
-
     public void DefaultPlayerGravity()
     {
         rb.gravityScale = defaultGravity;
     }
-
     public void ResetMomentum() {
         rb.linearVelocity = Vector2.zero;
     }
@@ -233,8 +212,9 @@ public class PlayerPhysics : MonoBehaviour
     public void SetWallJumpDurationTimer() {
         currentWallJumpDuration = setWallJumpDuration;
     }
-    #endregion  
-
+    public void Hover() {
+        rb.linearVelocity = new Vector2(hoverXSpeed * player.control.horizontalInput, rb.linearVelocityY * hoverYDampening);
+    }
     private void OnDrawGizmos()
     {
         Gizmos.color = Color.green;

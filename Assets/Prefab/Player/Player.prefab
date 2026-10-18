@@ -263,15 +263,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainPlayer
   stateMachine: {fileID: 0}
-  _canJump: 0
+  _canJump: 1
   jumpWeight: 0
   _canDash: 0
   dashWeight: 0
-  _canDownDash: 0
+  _canDownDash: 1
   downDashWeight: 0
   _canWallClimb: 0
   wallJumpWeight: 0
   _canDoubleJump: 0
+  _canHover: 1
   maxHP: 10
   currentHP: 0
   attackDamage: 1
@@ -333,7 +334,7 @@ MonoBehaviour:
   weightedKnockbackForceX: 0
   weightedKnockbackForceY: 0
   groundSensorSize: {x: 1.13, y: 0.25}
-  groundSensorCastDistance: 1.7659
+  groundSensorCastDistance: 1.7765
   groundLayer:
     serializedVersion: 2
     m_Bits: 64
@@ -351,6 +352,8 @@ MonoBehaviour:
   wallJumpForce: {x: 5, y: 25}
   setWallJumpDuration: 0.3
   currentWallJumpDuration: 0
+  hoverXSpeed: 20
+  hoverYDampening: 0.2
   isFacingRight: 0
   faceDirection: -1
 --- !u!114 &2387520712903141342
