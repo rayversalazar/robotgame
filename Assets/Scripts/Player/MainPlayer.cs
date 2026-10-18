@@ -32,9 +32,15 @@ public class MainPlayer : MonoBehaviour, IDamageable
     public StatePlayerWallJump WallJump { get; private set; }
     [Header("Abilities")]
     [SerializeField] private bool _canJump;
+    [SerializeField] int jumpWeight;
     [SerializeField] private bool _canDash;
+    [SerializeField] int dashWeight;
     [SerializeField] private bool _canDownDash;
+    [SerializeField] int downDashWeight;
+
     [SerializeField] private bool _canWallClimb;
+    [SerializeField] int wallJumpWeight;
+
     [SerializeField] private bool _canDoubleJump;
 
     [Header("Attributes")]
@@ -76,6 +82,11 @@ public class MainPlayer : MonoBehaviour, IDamageable
     void Start()
     {
         stateMachine.Initialize(Idle);
+        if (Instance != null && Instance != this) {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
         currentHP = maxHP;
     }
     public void TakeDamage(int amount)
@@ -105,25 +116,25 @@ public class MainPlayer : MonoBehaviour, IDamageable
             }
         }
     }
-    public void UnlockAbilities(AbilityType ability) {
+    public void EnableAbilities(AbilityType ability, bool set) {
         switch (ability)
         {
             case AbilityType.None:
                 break;
             case AbilityType.Jump:
-                CanJump = true;
+                CanJump = set;
                 break;
             case AbilityType.Dash:
-                CanDash = true;
+                CanDash = set;
                 break;
             case AbilityType.DownDash:
-                CanDownDash = true;
+                CanDownDash = set;
                 break;
             case AbilityType.DoubleJump:
-                CanDoubleJump = true;
+                CanDoubleJump = set;
                 break;
             case AbilityType.WallClimb:
-                CanWallClimb = true;
+                CanWallClimb = set;
                 break;
         }
     }
@@ -134,9 +145,11 @@ public class MainPlayer : MonoBehaviour, IDamageable
         stateMachine.ChangeState(Knockback);
 
     }
+
     public void EnemiesHitSetClear(){
         enemiesHit.Clear();
     }
+
     private void OnTriggerEnter2D(Collider2D collision)
     {
         BaseItemDrop foundItem = collision.GetComponent<BaseItemDrop>();
@@ -153,6 +166,7 @@ public class MainPlayer : MonoBehaviour, IDamageable
             }
         }
     }
+
     public void EnemyWasHitReset() {
         enemyWasHit = false;
     }
@@ -168,7 +182,7 @@ public class MainPlayer : MonoBehaviour, IDamageable
     public bool CanJump
     {
         get { return _canJump; }
-        set {
+        private set {
             _canJump = value;
             if (value) { }
             else { }
@@ -177,17 +191,21 @@ public class MainPlayer : MonoBehaviour, IDamageable
     public bool CanDash
     {
         get { return _canDash; }
-        set
+        private set
         {
             _canDash = value;
-            if (value) { }
-            else { }
+            if (value) {
+                physics.weight += dashWeight;
+            }
+            else {
+                physics.weight -= dashWeight;
+            }
         }
     }
     public bool CanDownDash
     {
         get { return _canDownDash; }
-        set
+        private set
         {
             _canDownDash = value;
             if (value) { }
@@ -196,7 +214,7 @@ public class MainPlayer : MonoBehaviour, IDamageable
     }
     public bool CanDoubleJump {
         get { return _canDoubleJump; }
-        set
+        private set
         {
             _canDoubleJump = value;
             if (value) { }
@@ -205,7 +223,7 @@ public class MainPlayer : MonoBehaviour, IDamageable
     }
     public bool CanWallClimb {
         get { return _canWallClimb; }
-        set
+        private set
         {
             _canWallClimb = value;
             if (value) { }

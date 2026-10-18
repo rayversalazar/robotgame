@@ -8,7 +8,7 @@ public class PlayerPhysics : MonoBehaviour
     [SerializeField] MainPlayer player;
 
     [Header("Weight, Gravity, and Layer")]
-    [SerializeField] float weight;
+    [SerializeField] public float weight;
     [SerializeField] float defaultGravity;
     [SerializeField] int playerLayer;
     [SerializeField] int playerImmuneLayer;

@@ -5,7 +5,7 @@ public class AbilityItem : BaseItemDrop
     [SerializeField] AbilityType ability;
     protected override void Interaction(MainPlayer player)
     {
-        player.UnlockAbilities(ability);
+        player.EnableAbilities(ability,true);
         Destroy(gameObject);
     }
 }
