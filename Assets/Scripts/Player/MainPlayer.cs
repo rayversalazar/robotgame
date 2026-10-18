@@ -62,6 +62,13 @@ public class MainPlayer : MonoBehaviour, IDamageable
 
     private void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
         control = GetComponent<PlayerControl>();
         physics = GetComponent<PlayerPhysics>();
         stateMachine = GetComponent<PlayerStateMachine>();
@@ -82,11 +89,6 @@ public class MainPlayer : MonoBehaviour, IDamageable
     void Start()
     {
         stateMachine.Initialize(Idle);
-        if (Instance != null && Instance != this) {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
         currentHP = maxHP;
     }
     public void TakeDamage(int amount)

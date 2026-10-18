@@ -13,6 +13,9 @@ public class LevelManager : MonoBehaviour
 {
     public static LevelManager Instance { get; private set; }
 
+    // Stores the ID of the door we want to spawn at in the next level
+    private string targetSpawnID;
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -25,34 +28,52 @@ public class LevelManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
-    // Call this from your doors/portals just like before
-    public void LoadScene(SceneIndex sceneToLoad)
+    // Subscribe to Unity's built-in scene loaded event
+    private void OnEnable()
     {
-        // We cast the Enum directly to an integer. This creates ZERO memory garbage.
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private void OnDisable()
+    {
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    // 1. Updated to accept a spawn ID
+    public void LoadScene(SceneIndex sceneToLoad, string spawnID = "")
+    {
+        targetSpawnID = spawnID;
         StartCoroutine(LoadSceneAsyncCoroutine((int)sceneToLoad));
     }
 
     private IEnumerator LoadSceneAsyncCoroutine(int buildIndex)
     {
-        // 1. (Optional) Play a fade-to-black animation here and "yield return new WaitForSeconds(1f);"
-
-        // 2. Begin loading the scene in the background without freezing the game
-        AsyncOperation operation = SceneManager.LoadSceneAsync(buildIndex);
-
-        // 3. Keep the coroutine running until Unity finishes loading the scene
+        AsyncOperation operation = UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(buildIndex);
         while (!operation.isDone)
         {
-            // You can access operation.progress here to update a UI Loading Bar (goes from 0 to 0.9)
-            // float progress = Mathf.Clamp01(operation.progress / 0.9f);
-
-            yield return null; // Wait for the next frame
+            yield return null;
         }
-
-        // 4. (Optional) Play a fade-in animation here once the scene is ready
     }
 
-    public void RestartCurrentScene()
+    // 2. This fires automatically the millisecond the new level finishes loading
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        StartCoroutine(LoadSceneAsyncCoroutine(SceneManager.GetActiveScene().buildIndex));
+        if (string.IsNullOrEmpty(targetSpawnID)) return;
+
+        // Find all spawn points in the newly loaded scene
+        SpawnPoint[] spawnPoints = FindObjectsByType<SpawnPoint>(FindObjectsSortMode.None);
+
+        foreach (SpawnPoint sp in spawnPoints)
+        {
+            if (sp.spawnID == targetSpawnID)
+            {
+                // Teleport the persistent player to this exact coordinate
+                MainPlayer.Instance.transform.position = sp.transform.position;
+                targetSpawnID = ""; // Reset it so it doesn't fire accidentally later
+                return;
+            }
+        }
+
+        Debug.LogWarning($"Could not find a SpawnPoint with ID: {targetSpawnID} in {scene.name}");
     }
 }
