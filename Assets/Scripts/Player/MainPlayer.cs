@@ -47,7 +47,8 @@ public class MainPlayer : MonoBehaviour, IDamageable
     [SerializeField] int attackDamage;
     public int scraps;
     [Header("Other Attributes")]
-    public float EnemyPositionXFromPlayer;
+    public float enemyPositionXFromPlayer;
+    public float enemyWeight;
     public HashSet<Collider2D> enemiesHit = new HashSet<Collider2D>();
     public HashSet<BaseItemDrop> itemDrops = new HashSet<BaseItemDrop>();
     public bool enemyWasHit;
@@ -139,7 +140,7 @@ public class MainPlayer : MonoBehaviour, IDamageable
     }
     public void TakeDamage(int amount, Vector2 enemyPosition)
     {
-        EnemyPositionXFromPlayer = Mathf.Sign(transform.position.x - enemyPosition.x);
+        enemyPositionXFromPlayer = Mathf.Sign(transform.position.x - enemyPosition.x);
         currentHP -= amount;
         stateMachine.ChangeState(Knockback);
 
@@ -161,9 +162,14 @@ public class MainPlayer : MonoBehaviour, IDamageable
             IDamageable enemy = collision.GetComponent<IDamageable>();
             if (enemy != null) {
                 enemyWasHit = true;
-                enemy.TakeDamage(attackDamage);
+                enemy.TakeDamage(attackDamage, physics.baseWeight);
             }
         }
+        MainEnemy thisEnemy = collision.GetComponent<MainEnemy>();
+        if (thisEnemy != null) {
+            enemyWeight += thisEnemy.enemyWeight;
+        }
+
     }
 
     public void EnemyWasHitReset() {
@@ -176,6 +182,11 @@ public class MainPlayer : MonoBehaviour, IDamageable
         if (foundItem != null)
         {
             itemDrops.Remove(foundItem);
+        }
+        MainEnemy thisEnemy = collision.GetComponent<MainEnemy>();
+        if (thisEnemy != null)
+        {
+            enemyWeight -= thisEnemy.enemyWeight;
         }
     }
     public bool CanJump
@@ -194,10 +205,10 @@ public class MainPlayer : MonoBehaviour, IDamageable
         {
             _canDash = value;
             if (value) {
-                physics.weight += dashWeight;
+                physics.baseWeight += dashWeight;
             }
             else {
-                physics.weight -= dashWeight;
+                physics.baseWeight -= dashWeight;
             }
         }
     }

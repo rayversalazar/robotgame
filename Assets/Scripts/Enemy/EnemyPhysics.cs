@@ -4,6 +4,7 @@ using UnityEngine.UIElements;
 public class EnemyPhysics : MonoBehaviour
 {
     public Rigidbody2D rb;
+    [SerializeField] float weight;
     [SerializeField] float movementSpeed;
     [SerializeField] float direction;
     [SerializeField] float distanceXFromTarget;
@@ -22,6 +23,7 @@ public class EnemyPhysics : MonoBehaviour
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        weight = GetComponent<MainEnemy>().enemyWeight;
     }
 
     void Start()

@@ -277,7 +277,8 @@ MonoBehaviour:
   currentHP: 0
   attackDamage: 1
   scraps: 0
-  EnemyPositionXFromPlayer: 0
+  enemyPositionXFromPlayer: 0
+  enemyWeight: 0
   enemyWasHit: 0
 --- !u!114 &8793355769853955519
 MonoBehaviour:
@@ -309,37 +310,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerPhysics
   control: {fileID: 0}
   player: {fileID: 0}
-  weight: 0
   defaultGravity: 0
   playerLayer: 7
   playerImmuneLayer: 11
   damageToEnemyLayer: 10
+  baseWeight: 10
+  weightPenaltyFactor: 0.05
   EnemyLayer:
     serializedVersion: 2
     m_Bits: 256
-  movementSpeed: 10
-  weightedMovementSpeed: 0
-  jumpForce: 20
-  weightedJumpForce: 0
+  _baseMovementSpeed: 15
+  _baseJumpForce: 30
   jumpFallDampening: 0.45
   setCoyoteJump: 0.25
   currentCoyoteJump: 0
   hasJumped: 0
   setAdditionalJump: 1
   currentAdditionalJump: 0
-  KnockbackForceX: 15
-  KnockbackForceY: 7
+  _baseKnockbackForceX: 15
+  _baseKnockbackForceY: 7
   setKnockbackDuration: 0.3
   currentKnockbackDuration: 0
-  weightedKnockbackForceX: 0
-  weightedKnockbackForceY: 0
   groundSensorSize: {x: 1.13, y: 0.25}
   groundSensorCastDistance: 1.7765
   groundLayer:
     serializedVersion: 2
     m_Bits: 64
-  dashforce: 40
-  weighteDashForce: 0
+  _baseDashforce: 60
   setDashDuration: 0.3
   currentDashDuration: 0
   setDashCooldown: 2
@@ -349,11 +346,11 @@ MonoBehaviour:
   wallLayer:
     serializedVersion: 2
     m_Bits: 4096
-  wallJumpForce: {x: 5, y: 25}
+  _baseWallJumpForce: {x: 8, y: 38}
   setWallJumpDuration: 0.3
   currentWallJumpDuration: 0
-  hoverXSpeed: 20
-  hoverYDampening: 0.2
+  _baseHoverXSpeed: 15
+  _baseHoverYDampening: 0.2
   isFacingRight: 0
   faceDirection: -1
 --- !u!114 &2387520712903141342
