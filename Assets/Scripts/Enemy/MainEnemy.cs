@@ -6,7 +6,6 @@ public class MainEnemy : MonoBehaviour, IDamageable
     public EnemyPhysics physics;
     public EnemyStateMachine stateMachine;
 
-
     [Header("States")]
     public StateEnemyIdle Idle { get; private set; }
     public StateEnemyPatrol Patrol { get; private set; }
@@ -16,12 +15,12 @@ public class MainEnemy : MonoBehaviour, IDamageable
     public StateEnemyDeath Death { get; private set; }
 
     [Header("Main Attributes")]
-    [SerializeField]int enemyMaxHP;
+    [SerializeField] int enemyMaxHP;
     public int currentEnemyHP;
     public float enemyWeight;
-    [SerializeField]float setIdleDuration;
+    [SerializeField] float setIdleDuration;
     public float currentIdleDuration;
-    [SerializeField]float setPatrolDuration;
+    [SerializeField] float setPatrolDuration;
     public float currentPatrolDuration;
     [SerializeField] GameObject itemDrop;
     [SerializeField] float setDeathTimer;
@@ -29,6 +28,8 @@ public class MainEnemy : MonoBehaviour, IDamageable
     [SerializeField] float setKnockbackDuration;
     public float currentKnockbackDuration;
 
+    [Header("Other Attribute")]
+    public float playerWeight;
 
     private void Awake()
     {
@@ -41,8 +42,8 @@ public class MainEnemy : MonoBehaviour, IDamageable
         Attack = new StateEnemyAttack(this, stateMachine);
         Knockback = new StateEnemyKnockback(this, stateMachine);
         Death = new StateEnemyDeath(this, stateMachine);
-
     }
+
     void Start()
     {
         stateMachine.Initialize(Idle);
@@ -58,7 +59,9 @@ public class MainEnemy : MonoBehaviour, IDamageable
     {
         currentIdleDuration = setIdleDuration;
     }
-    public void SetKnockBackDuration() {
+
+    public void SetKnockBackDuration()
+    {
         currentKnockbackDuration = setKnockbackDuration;
     }
 
@@ -68,46 +71,47 @@ public class MainEnemy : MonoBehaviour, IDamageable
         {
             currentIdleDuration -= Time.deltaTime;
         }
-        if (currentPatrolDuration>0)
+        if (currentPatrolDuration > 0)
         {
             currentPatrolDuration -= Time.deltaTime;
         }
-        if (currentDeathTimer > 0) {
+        if (currentDeathTimer > 0)
+        {
             currentDeathTimer -= Time.deltaTime;
         }
         if (currentKnockbackDuration > 0)
         {
             currentKnockbackDuration -= Time.deltaTime;
         }
-
     }
-    public void StartDeathTimer() {
 
+    public void StartDeathTimer()
+    {
         currentDeathTimer = setDeathTimer;
     }
-    public void TakeDamage(int amount, int playerWeight)
+
+    public void TakeDamage(int amount, float playerWeight)
     {
-        Debug.Log("ENEMY TOOK DAMAGE");
         currentEnemyHP -= amount;
+
         if (currentDeathTimer > 0) return;
+        this.playerWeight = playerWeight;
         stateMachine.ChangeState(Knockback);
     }
+
     public void TakeDamage(int amount, Vector2 targetPosition)
     {
         throw new System.NotImplementedException();
     }
-    public void Die() {
+
+    public void Die()
+    {
         if (currentDeathTimer >= 0) return;
         Instantiate(itemDrop, transform.position, transform.rotation);
         gameObject.SetActive(false);
     }
 
     public void TakeDamage(int amount)
-    {
-        throw new System.NotImplementedException();
-    }
-
-    public void TakeDamage(int amount, float weight)
     {
         throw new System.NotImplementedException();
     }

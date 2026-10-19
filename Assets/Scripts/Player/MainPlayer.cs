@@ -189,6 +189,12 @@ public class MainPlayer : MonoBehaviour, IDamageable
             enemyWeight -= thisEnemy.enemyWeight;
         }
     }
+
+    public void TakeDamage(int amount, float weight)
+    {
+        throw new System.NotImplementedException();
+    }
+
     public bool CanJump
     {
         get { return _canJump; }
