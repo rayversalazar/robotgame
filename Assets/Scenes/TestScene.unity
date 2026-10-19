@@ -2646,6 +2646,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4502663146225790480, guid: b41fa82a2032f824eb3ea1c737caef10, type: 3}
+      propertyPath: targetSpawnID
+      value: here
+      objectReference: {fileID: 0}
+    - target: {fileID: 4502663146225790480, guid: b41fa82a2032f824eb3ea1c737caef10, type: 3}
       propertyPath: destinationScene
       value: 1
       objectReference: {fileID: 0}

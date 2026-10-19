@@ -52,17 +52,29 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3944432583894941682, guid: d64d0b6bf688ebc49afe6c0e65f7dd2b, type: 3}
+      propertyPath: m_SpriteTilingProperty.oldSize.x
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3944432583894941682, guid: d64d0b6bf688ebc49afe6c0e65f7dd2b, type: 3}
+      propertyPath: m_SpriteTilingProperty.oldSize.y
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4157342672220177037, guid: d64d0b6bf688ebc49afe6c0e65f7dd2b, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 1722e7c378737d649b7f2d24f17de8d9, type: 3}
     - target: {fileID: 4157342672220177037, guid: d64d0b6bf688ebc49afe6c0e65f7dd2b, type: 3}
       propertyPath: m_Color.b
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4157342672220177037, guid: d64d0b6bf688ebc49afe6c0e65f7dd2b, type: 3}
       propertyPath: m_Color.g
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4157342672220177037, guid: d64d0b6bf688ebc49afe6c0e65f7dd2b, type: 3}
       propertyPath: m_Color.r
-      value: 0.81527376
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5217916779815504545, guid: d64d0b6bf688ebc49afe6c0e65f7dd2b, type: 3}
       propertyPath: m_Name

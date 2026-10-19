@@ -272,7 +272,7 @@ MonoBehaviour:
   _canWallClimb: 0
   wallJumpWeight: 0
   _canDoubleJump: 0
-  _canHover: 1
+  _canHover: 0
   maxHP: 10
   currentHP: 0
   attackDamage: 1

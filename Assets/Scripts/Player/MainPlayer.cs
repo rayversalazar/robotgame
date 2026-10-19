@@ -132,6 +132,9 @@ public class MainPlayer : MonoBehaviour, IDamageable
             case AbilityType.WallClimb:
                 CanWallClimb = set;
                 break;
+            case AbilityType.Hover:
+                CanHover = set;
+                break;
         }
     }
     public void TakeDamage(int amount, Vector2 enemyPosition)
