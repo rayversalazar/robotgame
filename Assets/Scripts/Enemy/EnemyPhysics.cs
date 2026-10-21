@@ -4,16 +4,22 @@ public class EnemyPhysics : MonoBehaviour
 {
     public Rigidbody2D rb;
     [SerializeField] MainEnemy enemy;
+    [SerializeField] DamageReceiver damageReceiver;
 
     [Header("Weight and Penalty Factor")]
     [SerializeField] float weightPenaltyFactor;
-    float Weight => 1f + (enemy.enemyWeight * weightPenaltyFactor);
+
+    // Pulls base weight from the new DamageReceiver component
+    float Weight => 1f + (damageReceiver.entityWeight * weightPenaltyFactor);
     float PlayerWeight => 1f + (enemy.playerWeight * weightPenaltyFactor);
 
     [Header("Movement")]
     [SerializeField] float _baseMovementSpeed;
     float MovementSpeed => _baseMovementSpeed / Weight;
-    [SerializeField] float direction;
+
+    // Made public so MainEnemy can sync this to DamageReceiver for directional math
+    public float direction;
+
     [SerializeField] float distanceXFromTarget;
     [SerializeField] Transform targetPosition;
     [SerializeField] bool isFacingRight = true;
@@ -36,6 +42,7 @@ public class EnemyPhysics : MonoBehaviour
     {
         rb = GetComponent<Rigidbody2D>();
         enemy = GetComponent<MainEnemy>();
+        damageReceiver = GetComponent<DamageReceiver>();
     }
 
     void Start()
@@ -128,7 +135,7 @@ public class EnemyPhysics : MonoBehaviour
 
     public void Knockback()
     {
-        rb.linearVelocity = new Vector2(KnockbackForceX * TargetDirection(targetPosition) * -1, KnockbackForceY);
+        rb.linearVelocity = new Vector2(KnockbackForceX * enemy.attackerPositionXFromEnemy, KnockbackForceY);
     }
 
     private void OnDrawGizmos()

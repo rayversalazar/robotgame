@@ -1,10 +1,11 @@
 using UnityEngine;
 
-public class MainEnemy : MonoBehaviour, IDamageable
+public class MainEnemy : MonoBehaviour
 {
     [Header("Main Components")]
     public EnemyPhysics physics;
     public EnemyStateMachine stateMachine;
+    public DamageReceiver damageReceiver;
 
     [Header("States")]
     public StateEnemyIdle Idle { get; private set; }
@@ -14,10 +15,7 @@ public class MainEnemy : MonoBehaviour, IDamageable
     public StateEnemyKnockback Knockback { get; private set; }
     public StateEnemyDeath Death { get; private set; }
 
-    [Header("Main Attributes")]
-    [SerializeField] int enemyMaxHP;
-    public int currentEnemyHP;
-    public float enemyWeight;
+    [Header("Timers")]
     [SerializeField] float setIdleDuration;
     public float currentIdleDuration;
     [SerializeField] float setPatrolDuration;
@@ -30,11 +28,15 @@ public class MainEnemy : MonoBehaviour, IDamageable
 
     [Header("Other Attribute")]
     public float playerWeight;
-
+    public float attackerPositionXFromEnemy;
+    [Header("Hitboxes")]
+    // Drag your "TouchHitbox" child object into this slot in the Unity Inspector
+    [SerializeField] private GameObject touchHitbox;
     private void Awake()
     {
         physics = GetComponent<EnemyPhysics>();
         stateMachine = GetComponent<EnemyStateMachine>();
+        damageReceiver = GetComponent<DamageReceiver>();
 
         Idle = new StateEnemyIdle(this, stateMachine);
         Patrol = new StateEnemyPatrol(this, stateMachine);
@@ -47,7 +49,24 @@ public class MainEnemy : MonoBehaviour, IDamageable
     void Start()
     {
         stateMachine.Initialize(Idle);
-        currentEnemyHP = enemyMaxHP;
+    }
+
+    private void OnEnable()
+    {
+        if (damageReceiver != null)
+        {
+            damageReceiver.OnDamaged += HandleDamage;
+            damageReceiver.OnDeath += HandleDeath;
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (damageReceiver != null)
+        {
+            damageReceiver.OnDamaged -= HandleDamage;
+            damageReceiver.OnDeath -= HandleDeath;
+        }
     }
 
     public void SetPatrolTimer()
@@ -83,25 +102,36 @@ public class MainEnemy : MonoBehaviour, IDamageable
         {
             currentKnockbackDuration -= Time.deltaTime;
         }
+
+        if (damageReceiver != null && physics != null)
+        {
+            damageReceiver.currentFacingDirection = physics.direction;
+        }
     }
 
     public void StartDeathTimer()
     {
         currentDeathTimer = setDeathTimer;
     }
-
-    public void TakeDamage(int amount, float playerWeight)
+    private void HandleDamage(int amount, float weight, Vector2 attackerPosition)
     {
-        currentEnemyHP -= amount;
-
         if (currentDeathTimer > 0) return;
-        this.playerWeight = playerWeight;
+        this.playerWeight = weight;
+        attackerPositionXFromEnemy = Mathf.Sign(transform.position.x - attackerPosition.x);
         stateMachine.ChangeState(Knockback);
     }
 
-    public void TakeDamage(int amount, Vector2 targetPosition)
+    private void HandleDeath()
     {
-        throw new System.NotImplementedException();
+        if (currentDeathTimer > 0) return;
+
+        // Disable touch hitbox so it doesn't hurt the player while flying backward
+        GetComponentInChildren<EnemyTouchDamage>()?.gameObject.SetActive(false);
+
+        // Disable main body collider so the player passes right through the corpse
+        GetComponent<Collider2D>().enabled = false;
+
+        stateMachine.ChangeState(Death);
     }
 
     public void Die()
@@ -110,9 +140,11 @@ public class MainEnemy : MonoBehaviour, IDamageable
         Instantiate(itemDrop, transform.position, transform.rotation);
         gameObject.SetActive(false);
     }
-
-    public void TakeDamage(int amount)
+    public void SetTouchDamageActive(bool isActive)
     {
-        throw new System.NotImplementedException();
+        if (touchHitbox != null)
+        {
+            touchHitbox.SetActive(isActive);
+        }
     }
 }

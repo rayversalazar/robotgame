@@ -17,4 +17,8 @@ public class StatePlayerKnockback : BaseStatePlayer
             return;
         }
     }
+    public override void ExitState()
+    {
+        player.physics.SetPlayerLayer();
+    }
 }

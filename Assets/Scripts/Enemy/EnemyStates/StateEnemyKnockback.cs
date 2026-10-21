@@ -1,25 +1,27 @@
 public class StateEnemyKnockback : BaseStateEnemy
 {
     public StateEnemyKnockback(MainEnemy enemy, EnemyStateMachine enemyStateMachine) : base(enemy, enemyStateMachine) { }
+
     public override void EnterState()
     {
-      enemy.SetKnockBackDuration();
-      enemy.physics.Knockback();
-        if (enemy.currentEnemyHP <= 0)
-        {
-            enemyStateMachine.ChangeState(enemy.Death);
-            return;
-        }
+        // Turn off touch damage (Enemy is stunned)
+        enemy.SetTouchDamageActive(false);
+
+        enemy.SetKnockBackDuration();
+        enemy.physics.Knockback();
     }
+
     public override void StateUpdate()
     {
-        if (enemy.currentEnemyHP <= 0)
+        if (enemy.currentKnockbackDuration <= 0)
         {
-            enemyStateMachine.ChangeState(enemy.Death);
-            return;
-        }
-        if (enemy.currentKnockbackDuration <= 0) {
             enemyStateMachine.ChangeState(enemy.Idle);
         }
+    }
+
+    public override void ExitState()
+    {
+        // Turn touch damage back on when they recover from the knockback
+        enemy.SetTouchDamageActive(true);
     }
 }

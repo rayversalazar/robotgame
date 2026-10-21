@@ -1,15 +1,18 @@
 public class StateEnemyDeath : BaseStateEnemy
 {
-    public StateEnemyDeath(MainEnemy enemy, EnemyStateMachine enemyStateMachine) : base(enemy, enemyStateMachine)
-    {
-    }
+    public StateEnemyDeath(MainEnemy enemy, EnemyStateMachine enemyStateMachine) : base(enemy, enemyStateMachine) { }
+
     public override void EnterState()
     {
         enemy.StartDeathTimer();
-    }
-    public override void StateUpdate()
-    {
-        enemy.Die();
+        enemy.physics.Knockback();
     }
 
+    public override void StateUpdate()
+    {
+        if (enemy.currentDeathTimer <= 0)
+        {
+            enemy.Die();
+        }
+    }
 }
