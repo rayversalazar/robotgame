@@ -46,6 +46,7 @@ public class PlayerPhysics : MonoBehaviour
     [SerializeField] Vector2 groundSensorSize;
     [SerializeField] float groundSensorCastDistance;
     [SerializeField] LayerMask groundLayer;
+    [SerializeField] LayerMask enemyBoxLayer;
 
     [Header("Dash")]
     [SerializeField] float _baseDashforce;
@@ -118,7 +119,7 @@ public class PlayerPhysics : MonoBehaviour
 
     RaycastHit2D GroundSensor()
     {
-        return Physics2D.BoxCast(transform.position, groundSensorSize, 0f, Vector2.down, groundSensorCastDistance, groundLayer);
+        return Physics2D.BoxCast(transform.position, groundSensorSize, 0f, Vector2.down, groundSensorCastDistance, groundLayer|enemyBoxLayer);
     }
 
     public bool WallSensor()

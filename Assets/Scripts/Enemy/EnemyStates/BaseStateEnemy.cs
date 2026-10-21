@@ -1,8 +1,8 @@
 public class BaseStateEnemy
 {
-    protected MainEnemy enemy;
+    protected BaseEnemy enemy;
     protected EnemyStateMachine enemyStateMachine;
-    public BaseStateEnemy(MainEnemy enemy, EnemyStateMachine enemyStateMachine)
+    public BaseStateEnemy(BaseEnemy enemy, EnemyStateMachine enemyStateMachine)
     {
         this.enemy = enemy;
         this.enemyStateMachine = enemyStateMachine;

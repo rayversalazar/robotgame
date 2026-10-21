@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem.LowLevel;
 
 public class EnemyStateMachine : MonoBehaviour
 {
@@ -6,6 +7,7 @@ public class EnemyStateMachine : MonoBehaviour
     public void Initialize(BaseStateEnemy startingState)
     {
         currentState = startingState;
+        Debug.Log("enemy is in " + startingState);
         currentState.EnterState();
     }
     public void ChangeState(BaseStateEnemy newState)
@@ -17,10 +19,12 @@ public class EnemyStateMachine : MonoBehaviour
     }
     void Update()
     {
+        if (currentState == null) return;
         currentState.StateUpdate();
     }
     private void FixedUpdate()
     {
+        if (currentState == null) return;
         currentState.StateFixedUpdate();
     }
 }

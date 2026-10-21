@@ -1,5 +1,5 @@
-using UnityEngine;
 using System;
+using UnityEngine;
 
 public class DamageReceiver : MonoBehaviour
 {
@@ -8,93 +8,81 @@ public class DamageReceiver : MonoBehaviour
     [field: SerializeField] public int currentHP { get; private set; }
     public float entityWeight = 10f;
 
-    [Header("Directional Hit Multipliers (Integer)")]
+    [Header("Directional Hit Multipliers")]
     public int frontMultiplier = 0;
     public int behindMultiplier = 2;
     public int aboveMultiplier = 1;
     public int belowMultiplier = 1;
+
+    [Header("Detection Tuning")]
+    [Tooltip("Vertical distance threshold to qualify as an above/below hit.")]
     public float verticalThreshold = 0.75f;
+    [Tooltip("Front-bias offset threshold to prevent head-on dashes from crossing center mass and registering as back hits.")]
+    public float frontBiasThreshold = 0.3f;
 
     [Header("References")]
     public Transform entityBody;
 
-    // The facing direction is needed to calculate Front vs Behind.
-    // Default is 1 (right). Your AI or Player script can update this value.
+    // Fallback facing direction if BaseEnemyPhysics is not present
     [HideInInspector] public float currentFacingDirection = 1f;
+
+    // Cached physics reference for automated direction tracking
+    private BaseEnemyPhysics physics;
 
     // Events that other scripts can listen to
     public event Action<int, float, Vector2> OnDamaged;
     public event Action OnDeath;
 
+    // Automatically retrieves direction from physics component if available
+    public float FacingDirection => physics != null ? physics.direction : currentFacingDirection;
+
     private void Awake()
     {
         currentHP = maxHP;
         if (entityBody == null) entityBody = transform;
+        physics = GetComponent<BaseEnemyPhysics>();
     }
 
     public void TakeDamage(int amount, float attackerWeight, Vector2 attackerPosition)
     {
-        Vector2 offset = attackerPosition - (Vector2)transform.position;
+        int multiplier = GetDirectionalMultiplier(attackerPosition);
+        int finalDamage = amount * multiplier;
 
-        bool isVerticalHit = Mathf.Abs(offset.y) > (Mathf.Abs(offset.x) + 0.5f);
-
-        float damageMultiplier = 1f;
-
-        if (isVerticalHit)
-        {
-            // Vertical evaluation
-            if (offset.y > 0)
-            {
-                damageMultiplier = aboveMultiplier; // Attacker is Above
-            }
-            else
-            {
-                damageMultiplier = belowMultiplier; // Attacker is Below
-            }
-        }
-        else
-        {
-            // Horizontal evaluation
-            float attackSign = Mathf.Sign(offset.x);
-
-            // Compares the attack side against the direction this entity is looking
-            if (attackSign == currentFacingDirection)
-            {
-                damageMultiplier = frontMultiplier; // Attacker hit the Front
-            }
-            else
-            {
-                damageMultiplier = behindMultiplier; // Attacker hit from Behind
-            }
-        }
-
-        // Apply final damage
-        int finalDamage = Mathf.RoundToInt(amount * damageMultiplier);
-        if (finalDamage <= 0)
-        {
-            return;
-        }
+        if (finalDamage <= 0) return;
 
         currentHP -= finalDamage;
 
-        // Fire events
         OnDamaged?.Invoke(finalDamage, attackerWeight, attackerPosition);
+
         if (currentHP <= 0)
         {
             OnDeath?.Invoke();
         }
     }
 
-    private int GetDirectionalMultiplier(Vector2 attackerPosition)
+    public int GetDirectionalMultiplier(Vector2 attackerPosition)
     {
-        Vector2 offset = attackerPosition - (Vector2)entityBody.position;
+        Vector2 bodyPos = entityBody != null ? (Vector2)entityBody.position : (Vector2)transform.position;
+        Vector2 offset = attackerPosition - bodyPos;
 
-        if (offset.y > verticalThreshold) return aboveMultiplier;
-        if (offset.y < -verticalThreshold) return belowMultiplier;
+        // 1. Vertical Hit Check
+        if (Mathf.Abs(offset.y) > verticalThreshold && Mathf.Abs(offset.y) > Mathf.Abs(offset.x))
+        {
+            return offset.y > 0 ? aboveMultiplier : belowMultiplier;
+        }
 
-        float attackerSide = Mathf.Sign(offset.x);
-        bool isFromFront = attackerSide == Mathf.Sign(currentFacingDirection);
+        // 2. Horizontal Hit Check (Relative to Facing Direction)
+        // Multiplying offset.x by FacingDirection converts world position to relative front/behind orientation.
+        // Positive = Attacker is in front of entity's facing direction.
+        // Negative = Attacker is behind entity's facing direction.
+        float relativeX = offset.x * FacingDirection;
 
-        return isFromFront ? frontMultiplier : behindMultiplier;
+        // Apply front-bias threshold to protect center-mass dash overlaps
+        if (relativeX > -frontBiasThreshold)
+        {
+            return frontMultiplier;
+        }
+
+        return behindMultiplier;
     }
 }

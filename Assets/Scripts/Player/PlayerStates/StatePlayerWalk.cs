@@ -20,7 +20,7 @@ public class StatePlayerWalk : BaseStatePlayer
             stateMachine.ChangeState(player.Jump);
             return;
         }
-        if (player.physics.rb.linearVelocityY < 0)
+        if (!player.physics.OnGround() && player.physics.rb.linearVelocityY <= 0)
         {
             stateMachine.ChangeState(player.Fall);
             return;

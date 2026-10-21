@@ -31,7 +31,17 @@
         if (player.physics.OnGround())
         {
             player.physics.hasJumped = false;
-            stateMachine.ChangeState(player.Idle);
+
+            // Route seamlessly based on current input
+            if (player.control.horizontalInput != 0)
+            {
+                // Note: using player.Run based on your Idle script reference
+                stateMachine.ChangeState(player.Run);
+            }
+            else
+            {
+                stateMachine.ChangeState(player.Idle);
+            }
             return;
         }
         if (player.physics.hasJumped && 
