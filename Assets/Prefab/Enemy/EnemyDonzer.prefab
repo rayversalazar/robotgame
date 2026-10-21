@@ -95,16 +95,24 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 21300000, guid: 6400c38ef50e70c41bd7e5c2bf8081af, type: 3}
     - target: {fileID: 1440565592304451654, guid: 9bbeea26aaa9477449d06922a31417f2, type: 3}
+      propertyPath: m_SortingLayer
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1440565592304451654, guid: 9bbeea26aaa9477449d06922a31417f2, type: 3}
+      propertyPath: m_SortingLayerID
+      value: -1080257469
+      objectReference: {fileID: 0}
+    - target: {fileID: 1440565592304451654, guid: 9bbeea26aaa9477449d06922a31417f2, type: 3}
       propertyPath: m_WasSpriteAssigned
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1839169126117003849, guid: 9bbeea26aaa9477449d06922a31417f2, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 148.46982
       objectReference: {fileID: 0}
     - target: {fileID: 1839169126117003849, guid: 9bbeea26aaa9477449d06922a31417f2, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: 9.592089
       objectReference: {fileID: 0}
     - target: {fileID: 1839169126117003849, guid: 9bbeea26aaa9477449d06922a31417f2, type: 3}
       propertyPath: m_LocalPosition.z
@@ -168,7 +176,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8051015473258207225, guid: 9bbeea26aaa9477449d06922a31417f2, type: 3}
       propertyPath: m_Size.x
-      value: 0.8272934
+      value: 1.2383432
       objectReference: {fileID: 0}
     - target: {fileID: 8051015473258207225, guid: 9bbeea26aaa9477449d06922a31417f2, type: 3}
       propertyPath: m_Size.y
@@ -176,11 +184,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8051015473258207225, guid: 9bbeea26aaa9477449d06922a31417f2, type: 3}
       propertyPath: m_Offset.x
-      value: 2.13
+      value: 2.335525
       objectReference: {fileID: 0}
     - target: {fileID: 8051015473258207225, guid: 9bbeea26aaa9477449d06922a31417f2, type: 3}
       propertyPath: m_Offset.y
-      value: -1.2684525
+      value: -1.2684526
       objectReference: {fileID: 0}
     - target: {fileID: 8205328978265480286, guid: 9bbeea26aaa9477449d06922a31417f2, type: 3}
       propertyPath: maxHP
