@@ -36,6 +36,8 @@ public class DonzerPhysics : BaseEnemyPhysics
     [SerializeField] private float alertDuration = 0.75f; // How long it winds up before charging
     private float currentAlertTimer;
 
+
+
     public void StartAlertTimer()
     {
         currentAlertTimer = 0f;
@@ -87,20 +89,19 @@ public class DonzerPhysics : BaseEnemyPhysics
     {
         Vector2 castDir = Vector2.right * direction;
 
-        // Calculate offset start positions (flip X based on direction)
         Vector2 wallStart = (Vector2)transform.position + new Vector2(wallSensorOffset.x * direction, wallSensorOffset.y);
         Vector2 bumpStart = (Vector2)transform.position + new Vector2(bumpSensorOffset.x * direction, bumpSensorOffset.y);
 
-        // 1. Far Sensor
+        // 1. Far Wall Sensor: Confirms a physical wall is ahead
         RaycastHit2D farWall = Physics2D.Raycast(wallStart, castDir, farWallSensorDistance, wallLayer);
 
-        // 2. Close Sensor
+        // 2. Close Sensor: Detects contact with EITHER the wall or the player
         LayerMask closeMask = wallLayer | playerLayer;
         RaycastHit2D closeBump = Physics2D.Raycast(bumpStart, castDir, closeBumpSensorDistance, closeMask);
 
+        // Triggers crash when a wall is ahead AND Donzer contacts a wall or a pinned player
         return farWall.collider != null && closeBump.collider != null;
     }
-
     // Call this exactly once when the charge begins
     public void StartChargeTimer()
     {

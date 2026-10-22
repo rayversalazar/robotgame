@@ -29,6 +29,7 @@ public class MainPlayer : MonoBehaviour
     public StatePlayerWallClimb WallClimb { get; private set; }
     public StatePlayerWallJump WallJump { get; private set; }
     public StatePlayerHover Hover { get; private set; }
+    public StatePlayerStun Stun { get; private set; }
 
     [Header("Abilities")]
     [SerializeField] private bool _canJump;
@@ -45,6 +46,7 @@ public class MainPlayer : MonoBehaviour
     [Header("Attributes")]
     [SerializeField] int attackDamage;
     public int scraps;
+    public bool isStunLocked;
 
     [Header("Other Attributes")]
     public float enemyPositionXFromPlayer;
@@ -86,6 +88,7 @@ public class MainPlayer : MonoBehaviour
         WallClimb = new StatePlayerWallClimb(this, stateMachine);
         WallJump = new StatePlayerWallJump(this, stateMachine);
         Hover = new StatePlayerHover(this, stateMachine);
+        Stun = new StatePlayerStun(this, stateMachine);
     }
 
     void Start()
@@ -120,8 +123,25 @@ public class MainPlayer : MonoBehaviour
         enemyPositionXFromPlayer = Mathf.Sign(transform.position.x - attackerPosition.x);
         enemyWeight = attackerWeight;
 
-        physics.SetPlayerImmune(); // Triggers I-frames
-        stateMachine.ChangeState(Knockback);
+        // If locked by an attack (like Donzer's charge), bypass knockback and remain in Stun
+        if (isStunLocked)
+        {
+            stateMachine.ChangeState(Stun);
+        }
+        else
+        {
+            physics.SetPlayerImmune();
+            stateMachine.ChangeState(Knockback);
+        }
+    }
+    public void ApplyLockStun()
+    {
+        isStunLocked = true;
+        stateMachine.ChangeState(Stun);
+    }
+    public void ReleaseLockStun()
+    {
+        isStunLocked = false;
     }
 
     private void HandleDeath()

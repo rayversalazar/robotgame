@@ -13,23 +13,32 @@ public class StateDonzerCrash : BaseStateEnemy
     {
         donzer.SetTouchDamageActive(false);
         donzerPhysics.ApplyCrashBounce();
-
-        // Let physics handle the clock
         donzerPhysics.StartCrashTimer();
+
+        // Free the player on wall impact
+        if (MainPlayer.Instance != null)
+        {
+            MainPlayer.Instance.ReleaseLockStun();
+        }
     }
 
     public override void StateUpdate()
     {
-        // Ask physics if the dizzy period is over
         if (donzerPhysics.IsCrashDurationFinished())
         {
-            enemyStateMachine.ChangeState(donzer.Idle);
+            if (donzerPhysics.SeePlayerHorizontally())
+            {
+                enemyStateMachine.ChangeState(donzer.Charge);
+            }
+            else
+            {
+                enemyStateMachine.ChangeState(donzer.Idle);
+            }
         }
     }
 
     public override void ExitState()
     {
-        donzer.SetTouchDamageActive(true);
         donzerPhysics.ResetSpeed();
     }
 }
