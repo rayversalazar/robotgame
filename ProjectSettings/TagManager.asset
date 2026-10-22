@@ -47,5 +47,8 @@ TagManager:
   - name: entities
     uniqueID: 3214709827
     locked: 0
+  - name: player
+    uniqueID: 3891362259
+    locked: 0
   m_RenderingLayers:
   - Default
