@@ -37,7 +37,6 @@ public class DonzerPhysics : BaseEnemyPhysics
     private float currentAlertTimer;
 
 
-
     public void StartAlertTimer()
     {
         currentAlertTimer = 0f;

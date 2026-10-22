@@ -11,7 +11,6 @@ public class StateDonzerCharge : BaseStateEnemy
 
     public override void EnterState()
     {
-        // Turn on the touch hitbox so it can pin the player on contact
         donzer.SetTouchDamageActive(true);
         donzerPhysics.StartChargeTimer();
     }
@@ -24,13 +23,18 @@ public class StateDonzerCharge : BaseStateEnemy
         }
         else if (donzerPhysics.IsChargeDurationFinished())
         {
+            // Release player lock ONLY if charge times out without a wall crash
+            if (MainPlayer.Instance != null)
+            {
+                MainPlayer.Instance.ReleaseLockStun();
+            }
+
             enemyStateMachine.ChangeState(donzer.Idle);
         }
     }
 
     public override void StateFixedUpdate()
     {
-        // Donzer moves forward; physical collision pushes the immobilized player
         donzerPhysics.FullSpeedCharge();
     }
 
@@ -39,11 +43,5 @@ public class StateDonzerCharge : BaseStateEnemy
         donzer.SetTouchDamageActive(false);
         donzerPhysics.ResetSpeed();
         donzerPhysics.StopWalk();
-
-        // Release player if Donzer stops charging without hitting a wall
-        if (MainPlayer.Instance != null)
-        {
-            MainPlayer.Instance.ReleaseLockStun();
-        }
     }
 }

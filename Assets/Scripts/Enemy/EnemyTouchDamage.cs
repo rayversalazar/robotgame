@@ -4,9 +4,10 @@ public class EnemyTouchDamage : MonoBehaviour
 {
     [SerializeField] private DamageReceiver enemyReceiver;
     [SerializeField] private int touchDamage = 1;
+    [SerializeField] private float fallbackWeight = 0f; // Weight used if no DamageReceiver exists on hazards
 
     [Header("Hit Effects")]
-    [SerializeField] private bool appliesStunLock = true; // Enable for Donzer's charge hitbox
+    [SerializeField] private bool appliesStunLock = false;
 
     private void Awake()
     {
@@ -20,14 +21,15 @@ public class EnemyTouchDamage : MonoBehaviour
     {
         if (collision.TryGetComponent(out DamageReceiver playerReceiver))
         {
-            // 1. Lock the player in place on initial contact
             if (appliesStunLock && MainPlayer.Instance != null)
             {
                 MainPlayer.Instance.ApplyLockStun();
             }
 
-            // 2. Deal damage exactly ONCE per charge contact
-            playerReceiver.TakeDamage(touchDamage, enemyReceiver.entityWeight, transform.position);
+            // Safely grab entityWeight from enemyReceiver, or default to fallbackWeight
+            float weight = enemyReceiver != null ? enemyReceiver.entityWeight : fallbackWeight;
+            
+            playerReceiver.TakeDamage(touchDamage, weight, transform.position);
         }
     }
 }

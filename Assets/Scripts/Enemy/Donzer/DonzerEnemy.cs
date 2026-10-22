@@ -23,7 +23,9 @@ public class DonzerEnemy : BaseEnemy
         Knockback = new StateEnemyKnockback(this, stateMachine);
         Death = new StateEnemyDeath(this, stateMachine);
     }
-
+    [Header("Charger Attributes")]
+    [SerializeField] private int crashDamage = 10;
+    public int CrashDamage => crashDamage;
     private void Start()
     {
         stateMachine.Initialize(Idle); // Uncomment when Idle state is created

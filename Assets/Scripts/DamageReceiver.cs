@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
 public class DamageReceiver : MonoBehaviour
@@ -20,6 +21,12 @@ public class DamageReceiver : MonoBehaviour
     [Tooltip("Front-bias offset threshold to prevent head-on dashes from crossing center mass and registering as back hits.")]
     public float frontBiasThreshold = 0.3f;
 
+    [Header("Hit Flash Visuals")]
+    [Tooltip("Renderers that will flash when damaged. If left empty, will automatically grab all child SpriteRenderers on Awake.")]
+    [SerializeField] private SpriteRenderer[] spriteRenderers;
+    [SerializeField] private Color flashColor = Color.red;
+    [SerializeField] private float flashDuration = 0.1f;
+
     [Header("References")]
     public Transform entityBody;
 
@@ -28,6 +35,10 @@ public class DamageReceiver : MonoBehaviour
 
     // Cached physics reference for automated direction tracking
     private BaseEnemyPhysics physics;
+
+    // Coroutine and color state tracking for hit flash
+    private Coroutine flashCoroutine;
+    private Color[] originalColors;
 
     // Events that other scripts can listen to
     public event Action<int, float, Vector2> OnDamaged;
@@ -41,6 +52,30 @@ public class DamageReceiver : MonoBehaviour
         currentHP = maxHP;
         if (entityBody == null) entityBody = transform;
         physics = GetComponent<BaseEnemyPhysics>();
+
+        InitializeHitFlash();
+    }
+
+    private void InitializeHitFlash()
+    {
+        // Auto-fetch child renderers if none are assigned in Inspector (handles body + propeller rigs)
+        if (spriteRenderers == null || spriteRenderers.Length == 0)
+        {
+            spriteRenderers = GetComponentsInChildren<SpriteRenderer>();
+        }
+
+        // Cache base tint colors so they restore accurately
+        if (spriteRenderers != null && spriteRenderers.Length > 0)
+        {
+            originalColors = new Color[spriteRenderers.Length];
+            for (int i = 0; i < spriteRenderers.Length; i++)
+            {
+                if (spriteRenderers[i] != null)
+                {
+                    originalColors[i] = spriteRenderers[i].color;
+                }
+            }
+        }
     }
 
     public void TakeDamage(int amount, float attackerWeight, Vector2 attackerPosition)
@@ -51,6 +86,10 @@ public class DamageReceiver : MonoBehaviour
         if (finalDamage <= 0) return;
 
         currentHP -= finalDamage;
+        if (currentHP < 0) currentHP = 0;
+
+        // Visual flash on impact
+        TriggerHitFlash();
 
         OnDamaged?.Invoke(finalDamage, attackerWeight, attackerPosition);
 
@@ -58,6 +97,42 @@ public class DamageReceiver : MonoBehaviour
         {
             OnDeath?.Invoke();
         }
+    }
+
+    public void TriggerHitFlash()
+    {
+        if (spriteRenderers == null || spriteRenderers.Length == 0) return;
+
+        if (flashCoroutine != null)
+        {
+            StopCoroutine(flashCoroutine);
+        }
+        flashCoroutine = StartCoroutine(FlashRoutine());
+    }
+
+    private IEnumerator FlashRoutine()
+    {
+        // Tint all tracked renderers red
+        for (int i = 0; i < spriteRenderers.Length; i++)
+        {
+            if (spriteRenderers[i] != null)
+            {
+                spriteRenderers[i].color = flashColor;
+            }
+        }
+
+        yield return new WaitForSeconds(flashDuration);
+
+        // Restore original tint colors
+        for (int i = 0; i < spriteRenderers.Length; i++)
+        {
+            if (spriteRenderers[i] != null && originalColors != null && i < originalColors.Length)
+            {
+                spriteRenderers[i].color = originalColors[i];
+            }
+        }
+
+        flashCoroutine = null;
     }
 
     public int GetDirectionalMultiplier(Vector2 attackerPosition)
@@ -72,9 +147,6 @@ public class DamageReceiver : MonoBehaviour
         }
 
         // 2. Horizontal Hit Check (Relative to Facing Direction)
-        // Multiplying offset.x by FacingDirection converts world position to relative front/behind orientation.
-        // Positive = Attacker is in front of entity's facing direction.
-        // Negative = Attacker is behind entity's facing direction.
         float relativeX = offset.x * FacingDirection;
 
         // Apply front-bias threshold to protect center-mass dash overlaps

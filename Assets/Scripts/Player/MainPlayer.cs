@@ -203,6 +203,21 @@ public class MainPlayer : MonoBehaviour
             itemDrops.Remove(foundItem);
         }
     }
+    public void RespawnAt(Vector2 spawnPosition)
+    {
+        // 1. Zero out movement forces so player doesn't keep falling/moving
+        physics.ResetMomentum();
+
+        // 2. Relocate Rigidbody2D and Transform
+        transform.position = spawnPosition;
+        physics.rb.position = spawnPosition;
+
+        // 3. Clear any active stun locks
+        ReleaseLockStun();
+
+        // 4. Return to default state
+        stateMachine.ChangeState(Idle);
+    }
 
     public bool CanJump
     {

@@ -15,10 +15,18 @@ public class StateDonzerCrash : BaseStateEnemy
         donzerPhysics.ApplyCrashBounce();
         donzerPhysics.StartCrashTimer();
 
-        // Free the player on wall impact
-        if (MainPlayer.Instance != null)
+        // 1. Check if player is pinned in stun
+        if (MainPlayer.Instance != null && MainPlayer.Instance.isStunLocked)
         {
+            // 2. Clear lock FIRST so HandleDamage sees isStunLocked == false
             MainPlayer.Instance.ReleaseLockStun();
+
+            // 3. Deal crash damage SECOND to launch player into Knockback
+            DamageReceiver playerDamage = MainPlayer.Instance.damageReceiver;
+            if (playerDamage != null)
+            {
+                playerDamage.TakeDamage(donzer.CrashDamage, donzer.damageReceiver.entityWeight, donzer.transform.position);
+            }
         }
     }
 
