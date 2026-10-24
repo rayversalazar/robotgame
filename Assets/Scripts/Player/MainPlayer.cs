@@ -1,10 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum AbilityType
-{
-    None, Jump, Dash, DownDash, DoubleJump, WallClimb, Hover
-}
 
 public class MainPlayer : MonoBehaviour
 {
@@ -16,6 +12,12 @@ public class MainPlayer : MonoBehaviour
     public Animator anim { get; private set; }
     public PlayerStateMachine stateMachine;
     public DamageReceiver damageReceiver { get; private set; } // Added DamageReceiver
+    [Header("UI System References")]
+    public ScrapWallet scrapWallet;
+    public GadgetEquipment gadgetEquipment;
+    public BodyPart headPart;
+    public BodyPart chestPart;
+    public BodyPart armPart;
 
     [Header("States")]
     public StatePlayerIdle Idle { get; private set; }
@@ -32,20 +34,30 @@ public class MainPlayer : MonoBehaviour
     public StatePlayerStun Stun { get; private set; }
 
     [Header("Abilities")]
-    [SerializeField] private bool _canJump;
     [SerializeField] int jumpWeight;
-    [SerializeField] private bool _canDash;
     [SerializeField] int dashWeight;
-    [SerializeField] private bool _canDownDash;
     [SerializeField] int downDashWeight;
-    [SerializeField] private bool _canWallClimb;
     [SerializeField] int wallJumpWeight;
-    [SerializeField] private bool _canDoubleJump;
-    [SerializeField] private bool _canHover;
 
     [Header("Attributes")]
     [SerializeField] int attackDamage;
-    public int scraps;
+    public int scraps
+    {
+        get
+        {
+            if (scrapWallet != null) return scrapWallet.CurrentScrap;
+            return 0;
+        }
+        set
+        {
+            if (scrapWallet != null)
+            {
+                int difference = value - scrapWallet.CurrentScrap;
+                if (difference > 0) scrapWallet.Add(difference);
+                else if (difference < 0) scrapWallet.TrySpend(-difference);
+            }
+        }
+    }
     public bool isStunLocked;
 
     [Header("Other Attributes")]
@@ -118,12 +130,14 @@ public class MainPlayer : MonoBehaviour
         }
     }
 
-    private void HandleDamage(int amount, float attackerWeight, Vector2 attackerPosition)
+    private void HandleDamage(int amount, float attackerWeight, Vector2 attackerPosition, TargetPart targetPart)
     {
         enemyPositionXFromPlayer = Mathf.Sign(transform.position.x - attackerPosition.x);
         enemyWeight = attackerWeight;
 
-        // If locked by an attack (like Donzer's charge), bypass knockback and remain in Stun
+        // Route damage directly to the correct UI component
+        RouteDamageToUI(amount, targetPart);
+
         if (isStunLocked)
         {
             stateMachine.ChangeState(Stun);
@@ -132,6 +146,29 @@ public class MainPlayer : MonoBehaviour
         {
             physics.SetPlayerImmune();
             stateMachine.ChangeState(Knockback);
+        }
+    }
+
+    private void RouteDamageToUI(int amount, TargetPart targetPart)
+    {
+        // If it's set to 'Any', randomly pick a part to damage
+        if (targetPart == TargetPart.Any)
+        {
+            TargetPart[] parts = { TargetPart.Head, TargetPart.Chest, TargetPart.Arm };
+            targetPart = parts[UnityEngine.Random.Range(0, parts.Length)];
+        }
+
+        switch (targetPart)
+        {
+            case TargetPart.Head:
+                if (headPart != null) headPart.TakeDamage(amount);
+                break;
+            case TargetPart.Chest:
+                if (chestPart != null) chestPart.TakeDamage(amount);
+                break;
+            case TargetPart.Arm:
+                if (armPart != null) armPart.TakeDamage(amount);
+                break;
         }
     }
     public void ApplyLockStun()
@@ -162,19 +199,6 @@ public class MainPlayer : MonoBehaviour
         }
     }
 
-    public void EnableAbilities(AbilityType ability, bool set)
-    {
-        switch (ability)
-        {
-            case AbilityType.None: break;
-            case AbilityType.Jump: CanJump = set; break;
-            case AbilityType.Dash: CanDash = set; break;
-            case AbilityType.DownDash: CanDownDash = set; break;
-            case AbilityType.DoubleJump: CanDoubleJump = set; break;
-            case AbilityType.WallClimb: CanWallClimb = set; break;
-            case AbilityType.Hover: CanHover = set; break;
-        }
-    }
 
     public void EnemiesHitSetClear()
     {
@@ -219,50 +243,15 @@ public class MainPlayer : MonoBehaviour
         stateMachine.ChangeState(Idle);
     }
 
-    public bool CanJump
-    {
-        get { return _canJump; }
-        private set { _canJump = value; }
-    }
+    public bool CanJump => gadgetEquipment != null && gadgetEquipment.IsAbilityEquipped(GadgetAbility.HighJump);
 
-    public bool CanDash
-    {
-        get { return _canDash; }
-        private set
-        {
-            _canDash = value;
-            if (value && damageReceiver != null)
-            {
-                damageReceiver.entityWeight += dashWeight;
-            }
-            else if (damageReceiver != null)
-            {
-                damageReceiver.entityWeight -= dashWeight;
-            }
-        }
-    }
+    public bool CanDash => gadgetEquipment != null && gadgetEquipment.IsAbilityEquipped(GadgetAbility.Dash);
 
-    public bool CanDownDash
-    {
-        get { return _canDownDash; }
-        private set { _canDownDash = value; }
-    }
+    public bool CanDownDash => gadgetEquipment != null && gadgetEquipment.IsAbilityEquipped(GadgetAbility.Shield);
 
-    public bool CanDoubleJump
-    {
-        get { return _canDoubleJump; }
-        private set { _canDoubleJump = value; }
-    }
+    public bool CanDoubleJump => gadgetEquipment != null && gadgetEquipment.IsAbilityEquipped(GadgetAbility.DoubleJump);
 
-    public bool CanWallClimb
-    {
-        get { return _canWallClimb; }
-        private set { _canWallClimb = value; }
-    }
+    public bool CanWallClimb => gadgetEquipment != null && gadgetEquipment.IsAbilityEquipped(GadgetAbility.WallClimb);
 
-    public bool CanHover
-    {
-        get { return _canHover; }
-        private set { _canHover = value; }
-    }
+    public bool CanHover => gadgetEquipment != null && gadgetEquipment.IsAbilityEquipped(GadgetAbility.Hover);
 }

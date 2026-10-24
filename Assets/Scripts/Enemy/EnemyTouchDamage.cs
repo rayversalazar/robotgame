@@ -4,10 +4,13 @@ public class EnemyTouchDamage : MonoBehaviour
 {
     [SerializeField] private DamageReceiver enemyReceiver;
     [SerializeField] private int touchDamage = 1;
-    [SerializeField] private float fallbackWeight = 0f; // Weight used if no DamageReceiver exists on hazards
+    [SerializeField] private float fallbackWeight = 0f;
 
     [Header("Hit Effects")]
     [SerializeField] private bool appliesStunLock = false;
+
+    // Add dropdown to Inspector for targeting specific UI body parts
+    [SerializeField] private TargetPart targetBodyPart = TargetPart.Any;
 
     private void Awake()
     {
@@ -26,10 +29,10 @@ public class EnemyTouchDamage : MonoBehaviour
                 MainPlayer.Instance.ApplyLockStun();
             }
 
-            // Safely grab entityWeight from enemyReceiver, or default to fallbackWeight
             float weight = enemyReceiver != null ? enemyReceiver.entityWeight : fallbackWeight;
-            
-            playerReceiver.TakeDamage(touchDamage, weight, transform.position);
+
+            // Pass the target identifier into the damage receiver
+            playerReceiver.TakeDamage(touchDamage, weight, transform.position, targetBodyPart);
         }
     }
 }

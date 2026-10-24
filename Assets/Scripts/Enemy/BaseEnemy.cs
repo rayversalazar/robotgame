@@ -61,7 +61,7 @@ public abstract class BaseEnemy : MonoBehaviour
         if (currentDeathTimer > 0) currentDeathTimer -= Time.deltaTime;
     }
 
-    private void HandleDamage(int amount, float weight, Vector2 attackerPosition)
+    private void HandleDamage(int amount, float weight, Vector2 attackerPosition, TargetPart targetPart)
     {
         if (currentDeathTimer > 0) return;
 

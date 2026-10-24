@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0fc84ed53f9563488c5e1869f9806d9, type: 3}
+  m_Name: HealthColorScheme
+  m_EditorClassIdentifier: NewAssembly::HealthColorScheme
+  healthGradient:
+    serializedVersion: 2
+    key0: {r: 0.1792453, g: 0.1792453, b: 0.1792453, a: 1}
+    key1: {r: 0.49537873, g: 0.16872978, b: 0.19744182, a: 1}
+    key2: {r: 0.7264151, g: 0.16104485, b: 0.21074018, a: 0}
+    key3: {r: 0.7075472, g: 0.35632178, b: 0.12348701, a: 0}
+    key4: {r: 0.8164026, g: 0.9150943, b: 0.22014059, a: 0}
+    key5: {r: 0.383277, g: 0.9339623, b: 0.4352862, a: 0}
+    key6: {r: 0, g: 0, b: 0, a: 0}
+    key7: {r: 0, g: 0, b: 0, a: 0}
+    ctime0: 0
+    ctime1: 10023
+    ctime2: 17348
+    ctime3: 33731
+    ctime4: 48959
+    ctime5: 65535
+    ctime6: 0
+    ctime7: 0
+    atime0: 0
+    atime1: 65535
+    atime2: 0
+    atime3: 0
+    atime4: 0
+    atime5: 0
+    atime6: 0
+    atime7: 0
+    m_Mode: 0
+    m_ColorSpace: -1
+    m_NumColorKeys: 6
+    m_NumAlphaKeys: 2
+  destroyedColor: {r: 0.25, g: 0.25, b: 0.25, a: 1}

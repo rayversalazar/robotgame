@@ -55,6 +55,16 @@
                     "interactions": "",
                     "initialStateCheck": false,
                     "priority": 0
+                },
+                {
+                    "name": "ToggleMenu",
+                    "type": "Button",
+                    "id": "5f8b55f8-3402-4813-ba38-753f728cc13b",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -156,6 +166,17 @@
                     "action": "Interact",
                     "isComposite": false,
                     "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "bb5ec59e-b784-42f8-a08e-eba69e2ba7e6",
+                    "path": "<Keyboard>/tab",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "ToggleMenu",
+                    "isComposite": false,
+                    "isPartOfComposite": false
                 }
             ]
         },
@@ -164,7 +185,7 @@
             "id": "b61adfa5-0902-481b-b538-b4193bc4130d",
             "actions": [
                 {
-                    "name": "New action",
+                    "name": "ToggleMenu",
                     "type": "Button",
                     "id": "203ac170-ed69-4966-b31b-8d00e4706a9d",
                     "expectedControlType": "",
@@ -178,11 +199,11 @@
                 {
                     "name": "",
                     "id": "da816592-4d23-4f5c-b53b-5b415e794f77",
-                    "path": "",
+                    "path": "<Keyboard>/tab",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "New action",
+                    "action": "ToggleMenu",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

@@ -12,6 +12,10 @@ PrefabInstance:
       propertyPath: ability
       value: 2
       objectReference: {fileID: 0}
+    - target: {fileID: 1293174524805303132, guid: d64d0b6bf688ebc49afe6c0e65f7dd2b, type: 3}
+      propertyPath: gadgetData
+      value: 
+      objectReference: {fileID: 11400000, guid: 686ab320cff3d294688d715a5303b63d, type: 2}
     - target: {fileID: 2103055519171190163, guid: d64d0b6bf688ebc49afe6c0e65f7dd2b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

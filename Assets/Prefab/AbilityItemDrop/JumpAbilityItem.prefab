@@ -12,6 +12,10 @@ PrefabInstance:
       propertyPath: ability
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 1293174524805303132, guid: d64d0b6bf688ebc49afe6c0e65f7dd2b, type: 3}
+      propertyPath: gadgetData
+      value: 
+      objectReference: {fileID: 11400000, guid: d06546eea6b97764fb0a80b0aa2f76d6, type: 2}
     - target: {fileID: 2103055519171190163, guid: d64d0b6bf688ebc49afe6c0e65f7dd2b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -53,12 +57,16 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3944432583894941682, guid: d64d0b6bf688ebc49afe6c0e65f7dd2b, type: 3}
+      propertyPath: m_SpriteTilingProperty.pivot.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3944432583894941682, guid: d64d0b6bf688ebc49afe6c0e65f7dd2b, type: 3}
       propertyPath: m_SpriteTilingProperty.oldSize.x
-      value: 2
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3944432583894941682, guid: d64d0b6bf688ebc49afe6c0e65f7dd2b, type: 3}
       propertyPath: m_SpriteTilingProperty.oldSize.y
-      value: 2
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4157342672220177037, guid: d64d0b6bf688ebc49afe6c0e65f7dd2b, type: 3}
       propertyPath: m_Sprite
