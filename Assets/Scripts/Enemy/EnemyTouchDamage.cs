@@ -10,7 +10,7 @@ public class EnemyTouchDamage : MonoBehaviour
     [SerializeField] private bool appliesStunLock = false;
 
     // Add dropdown to Inspector for targeting specific UI body parts
-    [SerializeField] private TargetPart targetBodyPart = TargetPart.Any;
+    public TargetPart targetBodyPart = TargetPart.Any;
 
     private void Awake()
     {

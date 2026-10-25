@@ -1,12 +1,13 @@
 ﻿
 using Unity.VisualScripting;
+using UnityEngine;
 
 public class StatePlayerWallClimb : BaseStatePlayer 
 { 
     public StatePlayerWallClimb(MainPlayer player, PlayerStateMachine stateMachine) : base(player, stateMachine) { }
     public override bool CanEnter()
     {
-        return player.CanWallClimb;
+        return player.CanWallClimb && player.physics.CanExecuteWallClimb;
     }
     public override void EnterState()
     {

@@ -259,6 +259,7 @@ MonoBehaviour:
   scrapItemPrefab: {fileID: 5780482037337034778, guid: b916abb28e98084438221c5eb7fdee66, type: 3}
   dropChance: 0.881
   dropOffset: {x: 0, y: 0.5}
+  crashDamage: 10
 --- !u!114 &5422977334130869937
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -288,11 +289,11 @@ MonoBehaviour:
     m_Bits: 64
   visionSize: {x: 0.5, y: 1.5}
   visionDistance: 21.24
-  maxChargeDuration: 7
+  maxChargeDuration: 3
   wallSensorOffset: {x: 0, y: 0}
-  farWallSensorDistance: 5.69
+  farWallSensorDistance: 3.98
   bumpSensorOffset: {x: 0, y: -1.41}
-  closeBumpSensorDistance: 4
+  closeBumpSensorDistance: 2.88
   alertDuration: 2
   patrolSpeed: 7
   edgeSensorOffset: {x: 3.45, y: -0.5}
@@ -319,4 +320,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyTouchDamage
   enemyReceiver: {fileID: 0}
   touchDamage: 1
-  damageCooldown: 0.5
+  fallbackWeight: 0
+  appliesStunLock: 1
+  targetBodyPart: 3

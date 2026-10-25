@@ -16,7 +16,6 @@ public class PlayerPhysics : MonoBehaviour
     [Header("Weigh and Penalty Factor")]
     [SerializeField] float weightPenaltyFactor;
 
-    // Pulls from DamageReceiver instead of a local baseWeight variable
     float Weight => 1f + (player.damageReceiver.entityWeight * weightPenaltyFactor);
     float EnemyWeight => 1f + (player.enemyWeight * weightPenaltyFactor);
 
@@ -25,8 +24,10 @@ public class PlayerPhysics : MonoBehaviour
     float MovementSpeed => _baseMovementSpeed / Weight;
 
     [Header("Jump")]
-    [SerializeField] float _baseJumpForce;
-    float JumpForce => _baseJumpForce / Weight;
+    [SerializeField] float _baseJumpForce; // Strong equipped jump
+    [SerializeField] float _weakJumpForce; // Weak unequipped jump
+    // Dynamically checks if the ability is equipped to assign the correct force
+    float JumpForce => (player.CanJump ? _baseJumpForce : _weakJumpForce) / Weight;
     [SerializeField] float jumpFallDampening;
     [SerializeField] float setCoyoteJump;
     public float currentCoyoteJump;
@@ -64,6 +65,11 @@ public class PlayerPhysics : MonoBehaviour
     Vector2 WallJumpForce => new Vector2(_baseWallJumpForce.x / Weight, _baseWallJumpForce.y / Weight);
     [SerializeField] float setWallJumpDuration;
     public float currentWallJumpDuration;
+    [SerializeField] int maxUnequippedWallClimbs = 2;
+    public int currentWallClimbs;
+
+    // Property your state machine can read to know if a wall climb is permitted
+    public bool CanExecuteWallClimb => player.CanWallClimb || currentWallClimbs < maxUnequippedWallClimbs;
 
     [Header("Hover")]
     [SerializeField] float _baseHoverXSpeed;
@@ -98,7 +104,6 @@ public class PlayerPhysics : MonoBehaviour
         if (currentDashCooldown > 0) currentDashCooldown -= Time.deltaTime;
         if (currentWallJumpDuration > 0) currentWallJumpDuration -= Time.deltaTime;
 
-        // Keep DamageReceiver updated with the player's facing direction
         if (player.damageReceiver != null)
         {
             player.damageReceiver.currentFacingDirection = faceDirection;
@@ -114,12 +119,20 @@ public class PlayerPhysics : MonoBehaviour
     public bool OnGround()
     {
         RaycastHit2D hit = GroundSensor();
-        return hit.collider != null;
+        bool isGrounded = hit.collider != null;
+
+        // Reset wall climb limits when you touch the floor
+        if (isGrounded)
+        {
+            currentWallClimbs = 0;
+        }
+
+        return isGrounded;
     }
 
     RaycastHit2D GroundSensor()
     {
-        return Physics2D.BoxCast(transform.position, groundSensorSize, 0f, Vector2.down, groundSensorCastDistance, groundLayer|enemyBoxLayer);
+        return Physics2D.BoxCast(transform.position, groundSensorSize, 0f, Vector2.down, groundSensorCastDistance, groundLayer | enemyBoxLayer);
     }
 
     public bool WallSensor()
@@ -142,6 +155,12 @@ public class PlayerPhysics : MonoBehaviour
     public void WallJump()
     {
         rb.linearVelocity = new Vector2(WallJumpForce.x * faceDirection * -1, WallJumpForce.y);
+
+        // Increment the counter if the player doesn't have the gadget equipped
+        if (!player.CanWallClimb)
+        {
+            currentWallClimbs++;
+        }
     }
 
     public void Knockback()
@@ -184,13 +203,8 @@ public class PlayerPhysics : MonoBehaviour
     public void SetDashCooldownTimer()
     {
         DefaultPlayerGravity();
-
-        // Return main body to normal
         SetPlayerLayer();
-
-        // Turn off the damage trigger
         if (dashHitbox != null) dashHitbox.SetActive(false);
-
         currentDashCooldown = setDashCooldown;
     }
 
@@ -199,7 +213,6 @@ public class PlayerPhysics : MonoBehaviour
         rb.gravityScale = 0;
     }
 
-    // Made public so MainPlayer can call this when taking damage
     public void SetPlayerImmune()
     {
         gameObject.layer = playerImmuneLayer;

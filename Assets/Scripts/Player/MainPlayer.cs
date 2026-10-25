@@ -32,6 +32,7 @@ public class MainPlayer : MonoBehaviour
     public StatePlayerWallJump WallJump { get; private set; }
     public StatePlayerHover Hover { get; private set; }
     public StatePlayerStun Stun { get; private set; }
+    public StatePlayerDeath StateDeath { get; private set; }
 
     [Header("Abilities")]
     [SerializeField] int jumpWeight;
@@ -101,6 +102,7 @@ public class MainPlayer : MonoBehaviour
         WallJump = new StatePlayerWallJump(this, stateMachine);
         Hover = new StatePlayerHover(this, stateMachine);
         Stun = new StatePlayerStun(this, stateMachine);
+        StateDeath = new StatePlayerDeath(this, stateMachine);
     }
 
     void Start()
@@ -115,7 +117,6 @@ public class MainPlayer : MonoBehaviour
         if (damageReceiver != null)
         {
             damageReceiver.OnDamaged += HandleDamage;
-            damageReceiver.OnDeath += HandleDeath;
         }
     }
 
@@ -126,7 +127,6 @@ public class MainPlayer : MonoBehaviour
         if (damageReceiver != null)
         {
             damageReceiver.OnDamaged -= HandleDamage;
-            damageReceiver.OnDeath -= HandleDeath;
         }
     }
 
@@ -151,24 +151,33 @@ public class MainPlayer : MonoBehaviour
 
     private void RouteDamageToUI(int amount, TargetPart targetPart)
     {
-        // If it's set to 'Any', randomly pick a part to damage
         if (targetPart == TargetPart.Any)
         {
             TargetPart[] parts = { TargetPart.Head, TargetPart.Chest, TargetPart.Arm };
             targetPart = parts[UnityEngine.Random.Range(0, parts.Length)];
         }
 
+        BodyPart targetedBodyPart = null;
+
+        // 1. Identify which part is taking the hit
         switch (targetPart)
         {
-            case TargetPart.Head:
-                if (headPart != null) headPart.TakeDamage(amount);
-                break;
-            case TargetPart.Chest:
-                if (chestPart != null) chestPart.TakeDamage(amount);
-                break;
-            case TargetPart.Arm:
-                if (armPart != null) armPart.TakeDamage(amount);
-                break;
+            case TargetPart.Head: targetedBodyPart = headPart; break;
+            case TargetPart.Chest: targetedBodyPart = chestPart; break;
+            case TargetPart.Arm: targetedBodyPart = armPart; break;
+        }
+
+        if (targetedBodyPart != null)
+        {
+            // 2. The Exposure Mechanic: If the part is already destroyed, the player dies
+            if (targetedBodyPart.currentHealth <= 0)
+            {
+                HandleDeath();
+                return; // Stop processing damage and exit
+            }
+
+            // 3. Otherwise, take damage normally
+            targetedBodyPart.TakeDamage(amount);
         }
     }
     public void ApplyLockStun()
@@ -183,8 +192,7 @@ public class MainPlayer : MonoBehaviour
 
     private void HandleDeath()
     {
-        // Handle player death logic here
-        Debug.Log("Player Died!");
+        stateMachine.ChangeState(StateDeath);
     }
 
     private void Interact_performed(UnityEngine.InputSystem.InputAction.CallbackContext obj)
@@ -241,6 +249,12 @@ public class MainPlayer : MonoBehaviour
 
         // 4. Return to default state
         stateMachine.ChangeState(Idle);
+    }
+    public void RestoreAllParts()
+    {
+        if (headPart != null) headPart.FullRestore();
+        if (chestPart != null) chestPart.FullRestore();
+        if (armPart != null) armPart.FullRestore();
     }
 
     public bool CanJump => gadgetEquipment != null && gadgetEquipment.IsAbilityEquipped(GadgetAbility.HighJump);

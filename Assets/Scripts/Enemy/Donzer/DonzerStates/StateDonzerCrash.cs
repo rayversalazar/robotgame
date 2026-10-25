@@ -25,7 +25,7 @@ public class StateDonzerCrash : BaseStateEnemy
             DamageReceiver playerDamage = MainPlayer.Instance.damageReceiver;
             if (playerDamage != null)
             {
-                playerDamage.TakeDamage(donzer.CrashDamage, donzer.damageReceiver.entityWeight, donzer.transform.position);
+                playerDamage.TakeDamage(donzer.CrashDamage, donzer.damageReceiver.entityWeight, donzer.transform.position, TargetPart.Chest);
             }
         }
     }

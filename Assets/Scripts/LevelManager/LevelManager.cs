@@ -5,10 +5,10 @@ using UnityEngine.SceneManagement;
 // Ensure this order exactly matches your File > Build Settings list!
 public enum SceneIndex
 {
-    Level_01 = 0,
-    Level_02 = 1,
+    MainMenu = 0, // Added Main Menu
+    Level_01 = 1,
+    Level_02 = 2,
 }
-
 public class LevelManager : MonoBehaviour
 {
     public static LevelManager Instance { get; private set; }

@@ -7,6 +7,7 @@ public class DonzerEnemy : BaseEnemy
     public StateDonzerCrash Crash { get; private set; }
     public StateDonzerAlert Alert { get; private set; }
 
+
     // We can reuse your existing universal states because they now accept BaseEnemy!
     public StateEnemyKnockback Knockback { get; private set; }
     public StateEnemyDeath Death { get; private set; }
@@ -24,7 +25,7 @@ public class DonzerEnemy : BaseEnemy
         Death = new StateEnemyDeath(this, stateMachine);
     }
     [Header("Charger Attributes")]
-    [SerializeField] private int crashDamage = 10;
+    [SerializeField] private int crashDamage = 1;
     public int CrashDamage => crashDamage;
     private void Start()
     {

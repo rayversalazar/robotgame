@@ -52,4 +52,11 @@ public class BodyPart : MonoBehaviour
 
     [ContextMenu("Test Repair")]
     void TestRepair() { Repair(); }
+
+    public void FullRestore()
+    {
+        currentHealth = maxHealth;
+        OnHealthChanged?.Invoke(this);
+        Debug.Log(partName + " fully restored: " + currentHealth + "/" + maxHealth);
+    }
 }
