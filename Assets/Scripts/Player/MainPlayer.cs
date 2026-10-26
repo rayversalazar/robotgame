@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-
 public class MainPlayer : MonoBehaviour
 {
     public static MainPlayer Instance { get; private set; }
@@ -11,7 +10,8 @@ public class MainPlayer : MonoBehaviour
     public PlayerPhysics physics { get; private set; }
     public Animator anim { get; private set; }
     public PlayerStateMachine stateMachine;
-    public DamageReceiver damageReceiver { get; private set; } // Added DamageReceiver
+    public DamageReceiver damageReceiver { get; private set; }
+
     [Header("UI System References")]
     public ScrapWallet scrapWallet;
     public GadgetEquipment gadgetEquipment;
@@ -33,6 +33,7 @@ public class MainPlayer : MonoBehaviour
     public StatePlayerHover Hover { get; private set; }
     public StatePlayerStun Stun { get; private set; }
     public StatePlayerDeath StateDeath { get; private set; }
+    public StatePlayerSlippery Slippery { get; private set; }
 
     [Header("Abilities")]
     [SerializeField] int jumpWeight;
@@ -88,7 +89,7 @@ public class MainPlayer : MonoBehaviour
         physics = GetComponent<PlayerPhysics>();
         stateMachine = GetComponent<PlayerStateMachine>();
         anim = GetComponent<Animator>();
-        damageReceiver = GetComponent<DamageReceiver>(); // Initialization
+        damageReceiver = GetComponent<DamageReceiver>();
 
         Idle = new StatePlayerIdle(this, stateMachine);
         Run = new StatePlayerWalk(this, stateMachine);
@@ -103,6 +104,7 @@ public class MainPlayer : MonoBehaviour
         Hover = new StatePlayerHover(this, stateMachine);
         Stun = new StatePlayerStun(this, stateMachine);
         StateDeath = new StatePlayerDeath(this, stateMachine);
+        Slippery = new StatePlayerSlippery(this, stateMachine);
     }
 
     void Start()
@@ -135,9 +137,16 @@ public class MainPlayer : MonoBehaviour
         enemyPositionXFromPlayer = Mathf.Sign(transform.position.x - attackerPosition.x);
         enemyWeight = attackerWeight;
 
-        // Route damage directly to the correct UI component
-        RouteDamageToUI(amount, targetPart);
+        // 1. Check if the hit landed on an exposed body part
+        bool wasFatal = RouteDamageToUI(amount, targetPart);
 
+        if (wasFatal)
+        {
+            HandleDeath();
+            return; // Stop execution so Knockback/Stun never triggers
+        }
+
+        // 2. Normal hit response
         if (isStunLocked)
         {
             stateMachine.ChangeState(Stun);
@@ -149,7 +158,7 @@ public class MainPlayer : MonoBehaviour
         }
     }
 
-    private void RouteDamageToUI(int amount, TargetPart targetPart)
+    private bool RouteDamageToUI(int amount, TargetPart targetPart)
     {
         if (targetPart == TargetPart.Any)
         {
@@ -159,7 +168,6 @@ public class MainPlayer : MonoBehaviour
 
         BodyPart targetedBodyPart = null;
 
-        // 1. Identify which part is taking the hit
         switch (targetPart)
         {
             case TargetPart.Head: targetedBodyPart = headPart; break;
@@ -169,22 +177,24 @@ public class MainPlayer : MonoBehaviour
 
         if (targetedBodyPart != null)
         {
-            // 2. The Exposure Mechanic: If the part is already destroyed, the player dies
+            // If the body part is already at 0 HP, this hit is fatal
             if (targetedBodyPart.currentHealth <= 0)
             {
-                HandleDeath();
-                return; // Stop processing damage and exit
+                return true;
             }
 
-            // 3. Otherwise, take damage normally
             targetedBodyPart.TakeDamage(amount);
         }
+
+        return false;
     }
+
     public void ApplyLockStun()
     {
         isStunLocked = true;
         stateMachine.ChangeState(Stun);
     }
+
     public void ReleaseLockStun()
     {
         isStunLocked = false;
@@ -206,7 +216,6 @@ public class MainPlayer : MonoBehaviour
             }
         }
     }
-
 
     public void EnemiesHitSetClear()
     {
@@ -235,21 +244,16 @@ public class MainPlayer : MonoBehaviour
             itemDrops.Remove(foundItem);
         }
     }
+
     public void RespawnAt(Vector2 spawnPosition)
     {
-        // 1. Zero out movement forces so player doesn't keep falling/moving
         physics.ResetMomentum();
-
-        // 2. Relocate Rigidbody2D and Transform
         transform.position = spawnPosition;
         physics.rb.position = spawnPosition;
-
-        // 3. Clear any active stun locks
         ReleaseLockStun();
-
-        // 4. Return to default state
         stateMachine.ChangeState(Idle);
     }
+
     public void RestoreAllParts()
     {
         if (headPart != null) headPart.FullRestore();
@@ -258,14 +262,9 @@ public class MainPlayer : MonoBehaviour
     }
 
     public bool CanJump => gadgetEquipment != null && gadgetEquipment.IsAbilityEquipped(GadgetAbility.HighJump);
-
     public bool CanDash => gadgetEquipment != null && gadgetEquipment.IsAbilityEquipped(GadgetAbility.Dash);
-
     public bool CanDownDash => gadgetEquipment != null && gadgetEquipment.IsAbilityEquipped(GadgetAbility.Shield);
-
     public bool CanDoubleJump => gadgetEquipment != null && gadgetEquipment.IsAbilityEquipped(GadgetAbility.DoubleJump);
-
     public bool CanWallClimb => gadgetEquipment != null && gadgetEquipment.IsAbilityEquipped(GadgetAbility.WallClimb);
-
     public bool CanHover => gadgetEquipment != null && gadgetEquipment.IsAbilityEquipped(GadgetAbility.Hover);
 }

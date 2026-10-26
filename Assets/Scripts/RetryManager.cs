@@ -5,60 +5,70 @@ public class RetryManager : MonoBehaviour
 {
     [Header("UI & Spawning")]
     [SerializeField] private GameObject gameOverCanvas;
-    [SerializeField] private Transform currentRespawnPoint;
-    [SerializeField] private float timeBeforeUI = 1.5f;
+    [Tooltip("Optional fallback if SpawnManager is not present in the scene.")]
+    [SerializeField] private Transform fallbackRespawnPoint;
+
+    [Tooltip("Set to 0 for instant UI appearance upon death.")]
+    [SerializeField] private float timeBeforeUI = 0f;
 
     private void Start()
     {
-        gameOverCanvas.SetActive(false);
-    }
-
-    private void OnEnable()
-    {
-        // Safely wait for MainPlayer to initialize before subscribing
-        StartCoroutine(SubscribeToDeathRoutine());
-    }
-
-    private IEnumerator SubscribeToDeathRoutine()
-    {
-        yield return new WaitUntil(() => MainPlayer.Instance != null && MainPlayer.Instance.damageReceiver != null);
-        MainPlayer.Instance.damageReceiver.OnDeath += TriggerGameOver;
-    }
-
-    private void OnDisable()
-    {
-        if (MainPlayer.Instance != null && MainPlayer.Instance.damageReceiver != null)
+        if (gameOverCanvas != null)
         {
-            MainPlayer.Instance.damageReceiver.OnDeath -= TriggerGameOver;
+            gameOverCanvas.SetActive(false);
         }
     }
 
-    private void TriggerGameOver()
+    public void TriggerGameOver()
     {
         StartCoroutine(GameOverSequence());
     }
 
     private IEnumerator GameOverSequence()
     {
-        // Give the death animation time to play before interrupting with UI
-        yield return new WaitForSeconds(timeBeforeUI);
+        if (timeBeforeUI > 0f)
+        {
+            yield return new WaitForSeconds(timeBeforeUI);
+        }
 
-        gameOverCanvas.SetActive(true);
-        FindFirstObjectByType<InputManager>().EnableUIInput();
+        if (gameOverCanvas != null)
+        {
+            gameOverCanvas.SetActive(true);
+        }
+
+        // 1. Force the cursor to be visible and free so UI buttons register on the FIRST click
+        Cursor.visible = true;
+        Cursor.lockState = CursorLockMode.None;
+
+        // 2. Enable UI input map
+        FindFirstObjectByType<InputManager>()?.EnableUIInput();
     }
 
-    // Link this to your Retry Button's OnClick() event in the Inspector
     public void OnRetryClicked()
     {
-        gameOverCanvas.SetActive(false);
+        if (gameOverCanvas != null)
+        {
+            gameOverCanvas.SetActive(false);
+        }
 
-        // Restore health pools and update UI colors
+        // Restore health pools and HUD
         MainPlayer.Instance.RestoreAllParts();
 
-        // Move player to spawn and reset the state machine
-        MainPlayer.Instance.RespawnAt(currentRespawnPoint.position);
+        // Teleport to active spawn position
+        Vector2 targetSpawnPosition = Vector2.zero;
+
+        if (SpawnManager.Instance != null)
+        {
+            targetSpawnPosition = SpawnManager.Instance.GetSpawnPosition();
+        }
+        else if (fallbackRespawnPoint != null)
+        {
+            targetSpawnPosition = fallbackRespawnPoint.position;
+        }
+
+        MainPlayer.Instance.RespawnAt(targetSpawnPosition);
 
         // Restore gameplay controls
-        FindFirstObjectByType<InputManager>().EnableGameplayInput();
+        FindFirstObjectByType<InputManager>()?.EnableGameplayInput();
     }
 }

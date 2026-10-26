@@ -2,11 +2,6 @@
 public class StatePlayerJump : BaseStatePlayer 
 { 
     public StatePlayerJump(MainPlayer player, PlayerStateMachine stateMachine) : base(player, stateMachine) { }
-    public override bool CanEnter()
-    {
-        return player.CanJump;
-    }
-
     public override void EnterState()
     {
         player.anim.Play(player.jumpAnim);

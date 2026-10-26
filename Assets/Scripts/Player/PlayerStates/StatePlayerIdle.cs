@@ -33,6 +33,11 @@
             player.control.JumpTriggerCanceledSwitch();//double jump input buffer fix
             return;
         }
+        if (player.physics.IsOnSlipperyGround())
+        {
+            stateMachine.ChangeState(player.Slippery);
+            return;
+        }
     }
     public override void StateFixedUpdate()
     {

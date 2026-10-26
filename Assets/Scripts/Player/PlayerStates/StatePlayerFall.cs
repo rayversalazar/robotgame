@@ -68,6 +68,11 @@
             stateMachine.ChangeState(player.WallClimb);
             return;
         }
+        if (player.physics.IsOnSlipperyGround())
+        {
+            stateMachine.ChangeState(player.Slippery);
+            return;
+        }
 
     }
     public override void StateFixedUpdate()

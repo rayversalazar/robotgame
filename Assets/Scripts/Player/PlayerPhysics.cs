@@ -271,7 +271,31 @@ public class PlayerPhysics : MonoBehaviour
     {
         rb.linearVelocity = new Vector2(HoverXSpeed * player.control.horizontalInput, rb.linearVelocityY * HoverYDampening);
     }
+    [Header("Slippery Settings")]
+    [SerializeField] private LayerMask slipperyLayer;
+    [SerializeField] private float slipperySpeedMultiplier = 1.4f; // Faster than normal walk
+    [SerializeField] private float slipperyAcceleration = 12f;     // How fast player builds speed
+    [SerializeField] private float slipperyDeceleration = 2.5f;    // Low value = longer slide when input stops
 
+    public bool IsOnSlipperyGround()
+    {
+        RaycastHit2D hit = Physics2D.BoxCast(transform.position, groundSensorSize, 0f, Vector2.down, groundSensorCastDistance, slipperyLayer);
+        return hit.collider != null;
+    }
+
+    public void SlipperyWalk()
+    {
+        float targetSpeed = control.horizontalInput * (MovementSpeed * slipperySpeedMultiplier);
+
+        // Choose acceleration rate based on whether player is giving input or coasting
+        float rate = (control.horizontalInput != 0) ? slipperyAcceleration : slipperyDeceleration;
+
+        // Gradually shift linearVelocityX towards targetSpeed to maintain continuous movement
+        float newVelocityX = Mathf.MoveTowards(rb.linearVelocityX, targetSpeed, rate * Time.fixedDeltaTime);
+        rb.linearVelocityX = newVelocityX;
+
+        FacingDirection();
+    }
     private void OnDrawGizmos()
     {
         Gizmos.color = Color.green;
