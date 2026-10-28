@@ -37,8 +37,8 @@ public class RetryManager : MonoBehaviour
         }
 
         // 1. Force the cursor to be visible and free so UI buttons register on the FIRST click
-        Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
 
         // 2. Enable UI input map
         FindFirstObjectByType<InputManager>()?.EnableUIInput();
