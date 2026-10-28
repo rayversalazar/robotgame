@@ -10,6 +10,7 @@ public class StatePlayerDeath : BaseStatePlayer
     {
         player.physics.ResetMomentum();
         player.physics.SetPlayerImmune();
+        player.anim.Play(player.downAnim);
 
         // Notify RetryManager to show the Game Over screen
         RetryManager retryManager = Object.FindFirstObjectByType<RetryManager>();

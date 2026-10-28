@@ -19,6 +19,18 @@ public class MainPlayer : MonoBehaviour
     public BodyPart chestPart;
     public BodyPart armPart;
 
+    [Header("Visual Equipment Sprites")]
+    [SerializeField] private GameObject torsoVisual;
+    [SerializeField] public GameObject headVisual;       // Hover
+    [SerializeField] public GameObject spikesVisual;     // WallClimb
+    [SerializeField] public GameObject shieldVisual;     // DownDash
+    [SerializeField] public GameObject wheelLegVisual;   // Dash
+    [SerializeField] public GameObject springLegVisual;  // HighJump
+    [SerializeField] public GameObject doubleJumpVisual;  // doubleJump
+
+    // Leg Priority Tracking
+    private List<GadgetAbility> legEquipHistory = new List<GadgetAbility>();
+
     [Header("States")]
     public StatePlayerIdle Idle { get; private set; }
     public StatePlayerWalk Run { get; private set; }
@@ -45,11 +57,7 @@ public class MainPlayer : MonoBehaviour
     [SerializeField] int attackDamage;
     public int scraps
     {
-        get
-        {
-            if (scrapWallet != null) return scrapWallet.CurrentScrap;
-            return 0;
-        }
+        get => scrapWallet != null ? scrapWallet.CurrentScrap : 0;
         set
         {
             if (scrapWallet != null)
@@ -74,6 +82,8 @@ public class MainPlayer : MonoBehaviour
     public readonly int idleAnim = Animator.StringToHash("PlayerIdle");
     public readonly int jumpAnim = Animator.StringToHash("PlayerJump");
     public readonly int fallAnim = Animator.StringToHash("PlayerFall");
+    public readonly int wallClimbAnim = Animator.StringToHash("PlayerWallClimb");
+    public readonly int downAnim = Animator.StringToHash("PlayerDown");
 
     private void Awake()
     {
@@ -110,6 +120,7 @@ public class MainPlayer : MonoBehaviour
     void Start()
     {
         stateMachine.Initialize(Idle);
+        UpdateEquipmentVisuals();
     }
 
     private void OnEnable()
@@ -132,21 +143,65 @@ public class MainPlayer : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Call this whenever equipment is equipped or unequipped in inventory/gadget system.
+    /// </summary>
+    public void UpdateEquipmentVisuals()
+    {
+        if (gadgetEquipment == null) return;
+
+        // 1. Non-leg attachments
+        if (headVisual != null) headVisual.SetActive(CanHover);
+        if (spikesVisual != null) spikesVisual.SetActive(CanWallClimb);
+        if (shieldVisual != null) shieldVisual.SetActive(CanDownDash);
+        if (torsoVisual != null) torsoVisual.SetActive(true);
+        if (doubleJumpVisual != null) doubleJumpVisual.SetActive(CanDoubleJump);
+
+        // 2. Leg Priority Management
+        SyncLegEquipHistory(GadgetAbility.Dash, CanDash);
+        SyncLegEquipHistory(GadgetAbility.HighJump, CanJump);
+
+        GadgetAbility activeLeg = legEquipHistory.Count > 0 ? legEquipHistory[legEquipHistory.Count - 1] : GadgetAbility.None;
+
+        bool showWheel = (activeLeg == GadgetAbility.Dash);
+        bool showSpring = (activeLeg == GadgetAbility.HighJump);
+
+        if (wheelLegVisual != null) wheelLegVisual.SetActive(showWheel);
+        if (springLegVisual != null) springLegVisual.SetActive(showSpring);
+
+        // 3. Update physics height based on leg presence
+        bool hasAnyLeg = (showWheel || showSpring);
+        if (physics != null)
+        {
+            physics.SetLegHeightMode(hasAnyLeg);
+        }
+    }
+
+    private void SyncLegEquipHistory(GadgetAbility ability, bool isEquipped)
+    {
+        if (isEquipped && !legEquipHistory.Contains(ability))
+        {
+            legEquipHistory.Add(ability); // Latest equipped pushed to top
+        }
+        else if (!isEquipped && legEquipHistory.Contains(ability))
+        {
+            legEquipHistory.Remove(ability);
+        }
+    }
+
     private void HandleDamage(int amount, float attackerWeight, Vector2 attackerPosition, TargetPart targetPart)
     {
         enemyPositionXFromPlayer = Mathf.Sign(transform.position.x - attackerPosition.x);
         enemyWeight = attackerWeight;
 
-        // 1. Check if the hit landed on an exposed body part
         bool wasFatal = RouteDamageToUI(amount, targetPart);
 
         if (wasFatal)
         {
             HandleDeath();
-            return; // Stop execution so Knockback/Stun never triggers
+            return;
         }
 
-        // 2. Normal hit response
         if (isStunLocked)
         {
             stateMachine.ChangeState(Stun);
@@ -177,7 +232,6 @@ public class MainPlayer : MonoBehaviour
 
         if (targetedBodyPart != null)
         {
-            // If the body part is already at 0 HP, this hit is fatal
             if (targetedBodyPart.currentHealth <= 0)
             {
                 return true;
@@ -267,4 +321,44 @@ public class MainPlayer : MonoBehaviour
     public bool CanDoubleJump => gadgetEquipment != null && gadgetEquipment.IsAbilityEquipped(GadgetAbility.DoubleJump);
     public bool CanWallClimb => gadgetEquipment != null && gadgetEquipment.IsAbilityEquipped(GadgetAbility.WallClimb);
     public bool CanHover => gadgetEquipment != null && gadgetEquipment.IsAbilityEquipped(GadgetAbility.Hover);
+
+    /// <summary>
+    /// Enables a specific item visual while disabling all other equipment visuals.
+    /// The torso visual remains active.
+    /// </summary>
+    /// <param name="activeVisual">The child GameObject visual to enable (pass null to hide all equipment visuals).</param>
+    public void EnableExclusiveItemVisual(GameObject activeVisual)
+    {
+        // 1. Torso always remains enabled
+        if (torsoVisual != null)
+        {
+            torsoVisual.SetActive(true);
+        }
+
+        // 2. Array of all optional equipment visuals
+        GameObject[] equipmentVisuals = new GameObject[]
+        {
+        headVisual,
+        spikesVisual,
+        shieldVisual,
+        wheelLegVisual,
+        springLegVisual
+        };
+
+        // 3. Enable only the target visual, disable the rest
+        foreach (GameObject visual in equipmentVisuals)
+        {
+            if (visual != null)
+            {
+                visual.SetActive(visual == activeVisual);
+            }
+        }
+
+        // 4. Automatically sync leg height in physics if the active visual is a leg attachment
+        bool isLegActive = (activeVisual != null && (activeVisual == wheelLegVisual || activeVisual == springLegVisual));
+        if (physics != null)
+        {
+            physics.SetLegHeightMode(isLegActive);
+        }
+    }
 }

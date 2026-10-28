@@ -6,6 +6,16 @@ public class PlayerPhysics : MonoBehaviour
     public Rigidbody2D rb { get; private set; }
     [SerializeField] PlayerControl control;
     [SerializeField] MainPlayer player;
+    [SerializeField] private BoxCollider2D playerCollider;
+
+    [Header("Legless vs Tall Physics Settings")]
+    [SerializeField] private Vector2 leglessColliderSize = new Vector2(0.8f, 1.2f);
+    [SerializeField] private Vector2 leglessColliderOffset = new Vector2(0f, 0f);
+    [SerializeField] private float leglessGroundSensorCastDistance = 0.65f;
+
+    [SerializeField] private Vector2 tallColliderSize = new Vector2(0.8f, 1.8f);
+    [SerializeField] private Vector2 tallColliderOffset = new Vector2(0f, -0.3f);
+    [SerializeField] private float tallGroundSensorCastDistance = 0.95f;
 
     [Header("Gravity, and Layer")]
     [SerializeField] float defaultGravity;
@@ -24,9 +34,8 @@ public class PlayerPhysics : MonoBehaviour
     float MovementSpeed => _baseMovementSpeed / Weight;
 
     [Header("Jump")]
-    [SerializeField] float _baseJumpForce; // Strong equipped jump
-    [SerializeField] float _weakJumpForce; // Weak unequipped jump
-    // Dynamically checks if the ability is equipped to assign the correct force
+    [SerializeField] float _baseJumpForce;
+    [SerializeField] float _weakJumpForce;
     float JumpForce => (player.CanJump ? _baseJumpForce : _weakJumpForce) / Weight;
     [SerializeField] float jumpFallDampening;
     [SerializeField] float setCoyoteJump;
@@ -68,7 +77,6 @@ public class PlayerPhysics : MonoBehaviour
     [SerializeField] int maxUnequippedWallClimbs = 2;
     public int currentWallClimbs;
 
-    // Property your state machine can read to know if a wall climb is permitted
     public bool CanExecuteWallClimb => player.CanWallClimb || currentWallClimbs < maxUnequippedWallClimbs;
 
     [Header("Hover")]
@@ -88,6 +96,7 @@ public class PlayerPhysics : MonoBehaviour
         control = GetComponent<PlayerControl>();
         rb = GetComponent<Rigidbody2D>();
         player = GetComponent<MainPlayer>();
+        if (playerCollider == null) playerCollider = GetComponent<BoxCollider2D>();
     }
 
     private void Start()
@@ -110,6 +119,34 @@ public class PlayerPhysics : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Swaps the player collider size, offset, and ground sensor cast distance depending on leg state.
+    /// </summary>
+    public void SetLegHeightMode(bool hasLegs)
+    {
+        if (playerCollider != null)
+        {
+            Vector2 newSize = hasLegs ? tallColliderSize : leglessColliderSize;
+            Vector2 newOffset = hasLegs ? tallColliderOffset : leglessColliderOffset;
+
+            // Calculate bottom edge relative to transform before and after resize
+            float oldBottom = playerCollider.offset.y - (playerCollider.size.y / 2f);
+            float newBottom = newOffset.y - (newSize.y / 2f);
+
+            playerCollider.size = newSize;
+            playerCollider.offset = newOffset;
+
+            // If equipping legs while on the ground, shift transform up to prevent floor clipping
+            float heightDifference = oldBottom - newBottom;
+            if (heightDifference > 0 && OnGround())
+            {
+                transform.position += new Vector3(0, heightDifference, 0);
+            }
+        }
+
+        groundSensorCastDistance = hasLegs ? tallGroundSensorCastDistance : leglessGroundSensorCastDistance;
+    }
+
     public void Walk()
     {
         rb.linearVelocityX = MovementSpeed * control.horizontalInput;
@@ -121,7 +158,6 @@ public class PlayerPhysics : MonoBehaviour
         RaycastHit2D hit = GroundSensor();
         bool isGrounded = hit.collider != null;
 
-        // Reset wall climb limits when you touch the floor
         if (isGrounded)
         {
             currentWallClimbs = 0;
@@ -156,7 +192,6 @@ public class PlayerPhysics : MonoBehaviour
     {
         rb.linearVelocity = new Vector2(WallJumpForce.x * faceDirection * -1, WallJumpForce.y);
 
-        // Increment the counter if the player doesn't have the gadget equipped
         if (!player.CanWallClimb)
         {
             currentWallClimbs++;
@@ -247,18 +282,31 @@ public class PlayerPhysics : MonoBehaviour
     {
         currentAdditionalJump = setAdditionalJump;
     }
-
+    [Header("Visual Container Reference")]
+    [SerializeField] private Transform visualsTransform; // Drag the 'visuals' child GameObject here
     private void FacingDirection()
     {
         if (isFacingRight && control.horizontalInput == -1)
         {
-            isFacingRight = !isFacingRight;
+            isFacingRight = false;
             faceDirection = -1;
+            ApplyVisualFlip(-1f);
         }
         else if (!isFacingRight && control.horizontalInput == 1)
         {
-            isFacingRight = !isFacingRight;
+            isFacingRight = true;
             faceDirection = 1;
+            ApplyVisualFlip(1f);
+        }
+    }
+
+    private void ApplyVisualFlip(float direction)
+    {
+        if (visualsTransform != null)
+        {
+            Vector3 currentScale = visualsTransform.localScale;
+            currentScale.x = Mathf.Abs(currentScale.x) * direction;
+            visualsTransform.localScale = currentScale;
         }
     }
 
@@ -271,11 +319,12 @@ public class PlayerPhysics : MonoBehaviour
     {
         rb.linearVelocity = new Vector2(HoverXSpeed * player.control.horizontalInput, rb.linearVelocityY * HoverYDampening);
     }
+
     [Header("Slippery Settings")]
     [SerializeField] private LayerMask slipperyLayer;
-    [SerializeField] private float slipperySpeedMultiplier = 1.4f; // Faster than normal walk
-    [SerializeField] private float slipperyAcceleration = 12f;     // How fast player builds speed
-    [SerializeField] private float slipperyDeceleration = 2.5f;    // Low value = longer slide when input stops
+    [SerializeField] private float slipperySpeedMultiplier = 1.4f;
+    [SerializeField] private float slipperyAcceleration = 12f;
+    [SerializeField] private float slipperyDeceleration = 2.5f;
 
     public bool IsOnSlipperyGround()
     {
@@ -286,25 +335,41 @@ public class PlayerPhysics : MonoBehaviour
     public void SlipperyWalk()
     {
         float targetSpeed = control.horizontalInput * (MovementSpeed * slipperySpeedMultiplier);
-
-        // Choose acceleration rate based on whether player is giving input or coasting
         float rate = (control.horizontalInput != 0) ? slipperyAcceleration : slipperyDeceleration;
-
-        // Gradually shift linearVelocityX towards targetSpeed to maintain continuous movement
         float newVelocityX = Mathf.MoveTowards(rb.linearVelocityX, targetSpeed, rate * Time.fixedDeltaTime);
         rb.linearVelocityX = newVelocityX;
 
         FacingDirection();
     }
-    private void OnDrawGizmos()
-    {
-        Gizmos.color = Color.green;
-        Gizmos.DrawWireCube(transform.position + Vector3.down * groundSensorCastDistance, groundSensorSize);
-        Gizmos.color = Color.red;
 
+    private void OnDrawGizmosSelected()
+    {
+        // 1. LEGLESS MODE (Yellow)
+        // Box Collider Outline
+        Gizmos.color = Color.yellow;
+        Vector3 leglessCenter = transform.position + (Vector3)leglessColliderOffset;
+        Gizmos.DrawWireCube(leglessCenter, leglessColliderSize);
+
+        // Ground Sensor Box
+        Gizmos.color = new Color(1f, 0.92f, 0.016f, 0.5f); // Dotted/Softer Yellow
+        Gizmos.DrawWireCube(transform.position + Vector3.down * leglessGroundSensorCastDistance, groundSensorSize);
+
+
+        // 2. TALL / LEGS EQUIPPED MODE (Magenta)
+        // Box Collider Outline
+        Gizmos.color = Color.magenta;
+        Vector3 tallCenter = transform.position + (Vector3)tallColliderOffset;
+        Gizmos.DrawWireCube(tallCenter, tallColliderSize);
+
+        // Ground Sensor Box
+        Gizmos.color = new Color(1f, 0f, 1f, 0.5f); // Dotted/Softer Magenta
+        Gizmos.DrawWireCube(transform.position + Vector3.down * tallGroundSensorCastDistance, groundSensorSize);
+
+
+        // 3. WALL SENSOR (Red)
+        Gizmos.color = Color.red;
         Vector2 startPos = (Vector2)transform.position + wallSensorOrigin;
         Vector2 endPos = startPos + (Vector2.right * faceDirection * wallSensorCastDistance);
-
         Gizmos.DrawLine(startPos, endPos);
     }
 }

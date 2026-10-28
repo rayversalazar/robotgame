@@ -79,7 +79,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -403605037
   m_SortingLayer: 3
-  m_SortingOrder: 0
+  m_SortingOrder: 5
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 70d782c92f69b214199f76476187160a, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -405,6 +405,13 @@ MonoBehaviour:
   headPart: {fileID: 0}
   chestPart: {fileID: 0}
   armPart: {fileID: 0}
+  torsoVisual: {fileID: 1371850056172735261}
+  headVisual: {fileID: 3435947250251127756}
+  spikesVisual: {fileID: 7807251552269218567}
+  shieldVisual: {fileID: 8557348945483469743}
+  wheelLegVisual: {fileID: 1466173185720478458}
+  springLegVisual: {fileID: 8062090486779215853}
+  doubleJumpVisual: {fileID: 8890375777606947527}
   jumpWeight: 0
   dashWeight: 0
   downDashWeight: 0
@@ -442,9 +449,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fb1b6900bb7d5534a9a3d2bcb52504ce, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerPhysics
-  control: {fileID: 0}
-  player: {fileID: 0}
-  defaultGravity: 0
+  control: {fileID: 8793355769853955519}
+  player: {fileID: 3765485851638537140}
+  playerCollider: {fileID: 7706312894815224870}
+  leglessColliderSize: {x: 1.22, y: 3.35}
+  leglessColliderOffset: {x: 0, y: -0.08}
+  leglessGroundSensorCastDistance: 1.64
+  tallColliderSize: {x: 1.22, y: 4.26}
+  tallColliderOffset: {x: 0, y: -0.5355}
+  tallGroundSensorCastDistance: 2.55
+  defaultGravity: 4.5
   playerLayer: 7
   playerImmuneLayer: 11
   damageToEnemyLayer: 10
@@ -454,16 +468,16 @@ MonoBehaviour:
   _weakJumpForce: 20
   jumpFallDampening: 0.45
   setCoyoteJump: 0.25
-  currentCoyoteJump: 0
+  currentCoyoteJump: -0.0067219157
   hasJumped: 0
   setAdditionalJump: 1
-  currentAdditionalJump: 0
+  currentAdditionalJump: 1
   _baseKnockbackForceX: 23
   _baseKnockbackForceY: 6
   setKnockbackDuration: 0.3
   currentKnockbackDuration: 0
   groundSensorSize: {x: 1.13, y: 0.25}
-  groundSensorCastDistance: 1.7775
+  groundSensorCastDistance: 1.615
   groundLayer:
     serializedVersion: 2
     m_Bits: 64
@@ -487,8 +501,8 @@ MonoBehaviour:
   currentWallClimbs: 0
   _baseHoverXSpeed: 15
   _baseHoverYDampening: 0.2
-  isFacingRight: 0
-  faceDirection: -1
+  isFacingRight: 1
+  faceDirection: 1
   dashHitbox: {fileID: 5707135373149190544}
   slipperyLayer:
     serializedVersion: 2
@@ -684,6 +698,7 @@ Transform:
   - {fileID: 3607311856505591197}
   - {fileID: 5508566899933181037}
   - {fileID: 4047535692023092733}
+  - {fileID: 1237702967943831852}
   m_Father: {fileID: 8823806104089957698}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7807251552269218567
@@ -765,7 +780,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -403605037
   m_SortingLayer: 3
-  m_SortingOrder: 4
+  m_SortingOrder: 7
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 787628d82c034b642955809c2d85eef9, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -856,7 +871,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -403605037
   m_SortingLayer: 3
-  m_SortingOrder: 2
+  m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 2bf506483601a5c4dae582a85281d8f0, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -947,9 +962,100 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -403605037
   m_SortingLayer: 3
-  m_SortingOrder: 5
+  m_SortingOrder: 6
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: c3b7a50367cddb64a983f937ec013770, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 1, y: 1}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
+--- !u!1 &8890375777606947527
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1237702967943831852}
+  - component: {fileID: 5840144610470708632}
+  m_Layer: 7
+  m_Name: doubleJump
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &1237702967943831852
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8890375777606947527}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8084311261683587881}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!212 &5840144610470708632
+SpriteRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8890375777606947527}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: -403605037
+  m_SortingLayer: 3
+  m_SortingOrder: 6
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: f6befc6b84534e64484708f0d97e0cfc, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

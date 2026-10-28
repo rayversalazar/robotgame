@@ -87,7 +87,8 @@ public class GadgetEquipment : MonoBehaviour
 
         equippedFrom[loadoutIndex] = inventoryIndex;
         Debug.Log("Equipped " + gadget.DisplayName + " in loadout slot " + loadoutIndex);
-        OnChanged?.Invoke();
+
+        NotifyChanged(); // Triggers event + updates player visuals
         return true;
     }
 
@@ -98,7 +99,8 @@ public class GadgetEquipment : MonoBehaviour
 
         equippedFrom[loadoutIndex] = -1;
         Debug.Log("Unequipped loadout slot " + loadoutIndex);
-        OnChanged?.Invoke();
+
+        NotifyChanged(); // Triggers event + updates player visuals
     }
 
     void ClearMissingGadgets()
@@ -114,7 +116,16 @@ public class GadgetEquipment : MonoBehaviour
             }
         }
 
-        if (changed) OnChanged?.Invoke();
+        if (changed) NotifyChanged(); // Triggers event + updates player visuals
+    }
+
+    private void NotifyChanged()
+    {
+        OnChanged?.Invoke();
+        if (MainPlayer.Instance != null)
+        {
+            MainPlayer.Instance.UpdateEquipmentVisuals();
+        }
     }
 
     [ContextMenu("Test Unequip Slot 0")]

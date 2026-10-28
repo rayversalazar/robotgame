@@ -9,6 +9,7 @@ public class StatePlayerWallJump : BaseStatePlayer
     {
         player.physics.SetWallJumpDurationTimer();
         player.physics.WallJump();
+        player.anim.Play(player.fallAnim);
     }
     public override void StateUpdate()
     {
@@ -28,5 +29,9 @@ public class StatePlayerWallJump : BaseStatePlayer
             player.control.JumpTriggerCanceledSwitch();//double jump input buffer fix
             return;
         }
+    }
+    public override void ExitState()
+    {
+       
     }
 }

@@ -13,6 +13,8 @@ public class StatePlayerWallClimb : BaseStatePlayer
     {
         player.physics.PausePlayerGravity();
         player.physics.ResetMomentum();
+        player.anim.Play(player.wallClimbAnim);
+        player.EnableExclusiveItemVisual(player.spikesVisual);
     }
     public override void StateUpdate()
     {
@@ -40,5 +42,6 @@ public class StatePlayerWallClimb : BaseStatePlayer
     {
         player.physics.DefaultPlayerGravity();
         player.control.JumpTriggerCanceledSwitch();
+        player.UpdateEquipmentVisuals();
     }
 }

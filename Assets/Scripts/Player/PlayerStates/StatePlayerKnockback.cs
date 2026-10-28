@@ -8,6 +8,7 @@ public class StatePlayerKnockback : BaseStatePlayer
     {
         player.physics.Knockback();
         player.physics.SetKnockbackDurationTimer();
+        player.anim.Play(player.downAnim);
     }
     public override void StateUpdate()
     {

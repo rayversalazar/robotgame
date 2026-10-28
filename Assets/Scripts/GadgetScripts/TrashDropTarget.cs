@@ -50,6 +50,12 @@ public class TrashDropTarget : MonoBehaviour, IPointerEnterHandler, IPointerExit
         int refund = Random.Range(minScrap, maxScrap + 1);
         wallet.Add(refund);
         Debug.Log("Trashed " + gadget.DisplayName + " for " + refund + " scrap.");
+
+        // Refresh player equipment sprites and leg height in case the trashed item was equipped
+        if (MainPlayer.Instance != null)
+        {
+            MainPlayer.Instance.UpdateEquipmentVisuals();
+        }
     }
 
     bool IsGadgetDrag(PointerEventData eventData)
@@ -57,5 +63,4 @@ public class TrashDropTarget : MonoBehaviour, IPointerEnterHandler, IPointerExit
         return eventData.pointerDrag != null
             && eventData.pointerDrag.GetComponent<GadgetDragSource>() != null;
     }
-
 }
