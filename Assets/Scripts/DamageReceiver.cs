@@ -26,7 +26,6 @@ public class DamageReceiver : MonoBehaviour
     [SerializeField] private SpriteRenderer[] spriteRenderers;
     [SerializeField] private Color flashColor = Color.red;
     [SerializeField] private float flashDuration = 0.1f;
-    // Add this property to DamageReceiver.cs
     public bool IsFlashing => flashCoroutine != null;
 
     [Header("References")]

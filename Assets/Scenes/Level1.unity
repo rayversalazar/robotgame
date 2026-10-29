@@ -26168,6 +26168,22 @@ PrefabInstance:
       propertyPath: m_Name
       value: EnemyWotch
       objectReference: {fileID: 0}
+    - target: {fileID: 5968763826759928859, guid: dcd3cfb03046d0e4bb91d8a2ff51022e, type: 3}
+      propertyPath: m_Parameters.alignment
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5968763826759928859, guid: dcd3cfb03046d0e4bb91d8a2ff51022e, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 182bc9bf14154504c980c86ce7af5237, type: 2}
+    - target: {fileID: 5968763826759928859, guid: dcd3cfb03046d0e4bb91d8a2ff51022e, type: 3}
+      propertyPath: m_Parameters.numCapVertices
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 5968763826759928859, guid: dcd3cfb03046d0e4bb91d8a2ff51022e, type: 3}
+      propertyPath: m_Parameters.numCornerVertices
+      value: 4
+      objectReference: {fileID: 0}
     - target: {fileID: 6088573801899889107, guid: dcd3cfb03046d0e4bb91d8a2ff51022e, type: 3}
       propertyPath: maxHP
       value: 2
@@ -26178,11 +26194,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8886674414380514640, guid: dcd3cfb03046d0e4bb91d8a2ff51022e, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 76.769
+      value: 94.4
       objectReference: {fileID: 0}
     - target: {fileID: 8886674414380514640, guid: dcd3cfb03046d0e4bb91d8a2ff51022e, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 27.72198
+      value: 27.4
       objectReference: {fileID: 0}
     - target: {fileID: 8886674414380514640, guid: dcd3cfb03046d0e4bb91d8a2ff51022e, type: 3}
       propertyPath: m_LocalPosition.z
