@@ -91,9 +91,13 @@ PrefabInstance:
       value: 1000
       objectReference: {fileID: 0}
     - target: {fileID: 1440565592304451654, guid: 9bbeea26aaa9477449d06922a31417f2, type: 3}
+      propertyPath: m_FlipX
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1440565592304451654, guid: 9bbeea26aaa9477449d06922a31417f2, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 6400c38ef50e70c41bd7e5c2bf8081af, type: 3}
+      objectReference: {fileID: 21300000, guid: 7aaf8e43b857bbb41bfcc32e80cbd09b, type: 3}
     - target: {fileID: 1440565592304451654, guid: 9bbeea26aaa9477449d06922a31417f2, type: 3}
       propertyPath: m_SortingLayer
       value: 2
@@ -108,7 +112,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1839169126117003849, guid: 9bbeea26aaa9477449d06922a31417f2, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 148.46982
+      value: 128.93
       objectReference: {fileID: 0}
     - target: {fileID: 1839169126117003849, guid: 9bbeea26aaa9477449d06922a31417f2, type: 3}
       propertyPath: m_LocalPosition.y
@@ -162,6 +166,10 @@ PrefabInstance:
       propertyPath: m_Offset.y
       value: -1.2033391
       objectReference: {fileID: 0}
+    - target: {fileID: 2721238634590481334, guid: 9bbeea26aaa9477449d06922a31417f2, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 94a691a000af11444a0627f009713c84, type: 2}
     - target: {fileID: 3363160751407587965, guid: 9bbeea26aaa9477449d06922a31417f2, type: 3}
       propertyPath: m_Name
       value: EnemyDonzer
@@ -260,6 +268,9 @@ MonoBehaviour:
   dropChance: 0.881
   dropOffset: {x: 0, y: 0.5}
   crashDamage: 1
+  visualSpriteRenderer: {fileID: 0}
+  alertTint: {r: 1, g: 0.64705884, b: 0, a: 1}
+  chargeTint: {r: 0.8490566, g: 0.28435388, b: 0.28435388, a: 1}
 --- !u!114 &5422977334130869937
 MonoBehaviour:
   m_ObjectHideFlags: 0

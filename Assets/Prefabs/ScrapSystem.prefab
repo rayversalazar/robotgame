@@ -2382,6 +2382,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3844921106281253591}
   - component: {fileID: 6740453573027950664}
+  - component: {fileID: 9013023488119006251}
   m_Layer: 0
   m_Name: ScrapSystem
   m_TagString: Untagged
@@ -2426,6 +2427,19 @@ MonoBehaviour:
   headPart: {fileID: 2201295692165553563}
   chestPart: {fileID: 4946783788564346013}
   armPart: {fileID: 9124757452204246310}
+--- !u!114 &9013023488119006251
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7971674489049837352}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2a24814b4096a94983ae67032396ec6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ScrapMenuToggle
+  uiCanvas: {fileID: 2274681662269047966}
 --- !u!1 &8156388347006745848
 GameObject:
   m_ObjectHideFlags: 0

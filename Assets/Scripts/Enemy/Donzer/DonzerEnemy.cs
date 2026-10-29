@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class DonzerEnemy : BaseEnemy
 {
+    [SerializeField] DonzerPhysics donzerPhysics;
     [Header("Charger Specific States")]
     public StateDonzerIdle Idle { get; private set; }
     public StateDonzerCharge Charge { get; private set; }
@@ -16,11 +17,10 @@ public class DonzerEnemy : BaseEnemy
     [SerializeField] private int crashDamage = 1;
     public int CrashDamage => crashDamage;
 
-    [Header("Child Visual Settings")]
-    [Tooltip("Leave unassigned to automatically fetch the SpriteRenderer from the child object.")]
+    [Header("Child Visual Settings (Charger Specific)")]
     [SerializeField] private SpriteRenderer visualSpriteRenderer;
     [SerializeField] private Color alertTint = Color.red;
-    [SerializeField] private Color chargeTint = new Color(1f, 0.2f, 0.2f, 1f); // Bright active dash red
+    [SerializeField] private Color chargeTint = new Color(1f, 0.2f, 0.2f, 1f);
 
     private Color originalSpriteColor;
     private float alertPhase;
@@ -29,7 +29,6 @@ public class DonzerEnemy : BaseEnemy
     {
         base.Awake();
 
-        // 1. Fetch child SpriteRenderer if not manually assigned in Inspector
         if (visualSpriteRenderer == null)
         {
             visualSpriteRenderer = GetComponentInChildren<SpriteRenderer>();
@@ -39,8 +38,7 @@ public class DonzerEnemy : BaseEnemy
         {
             originalSpriteColor = visualSpriteRenderer.color;
         }
-
-        // 2. Instantiate states
+        donzerPhysics = GetComponent<DonzerPhysics>();
         Idle = new StateDonzerIdle(this, stateMachine);
         Charge = new StateDonzerCharge(this, stateMachine);
         Alert = new StateDonzerAlert(this, stateMachine);
@@ -55,78 +53,79 @@ public class DonzerEnemy : BaseEnemy
         stateMachine.Initialize(Idle);
     }
 
-    // --- VISUAL CONTROL METHODS FOR CHILD SPRITE ---
+    // --- VISUAL CONTROL METHODS ---
 
-    /// <summary>
-    /// Resets phase counter when entering Alert state.
-    /// </summary>
     public void ResetAlertPhase()
     {
         alertPhase = 0f;
     }
 
-    /// <summary>
-    /// Animates accelerating sine wave alpha pulsing during charge-up.
-    /// </summary>
-    /// <param name="deltaTime">Frame time delta.</param>
-    /// <param name="progress">Normalized alert duration progress (0.0 to 1.0).</param>
     public void AnimateAlertVisuals(float deltaTime, float progress)
     {
         if (visualSpriteRenderer == null) return;
+        if (damageReceiver != null && damageReceiver.IsFlashing) return; // Yield to DamageReceiver hit flash
 
-        // 1. Accelerate pulse frequency as progress approaches 1.0
         float frequency = Mathf.Lerp(6f, 28f, progress);
         alertPhase += frequency * deltaTime;
 
-        // 2. Calculate normalized sine wave value (0.0 to 1.0)
         float sineNormalized = (Mathf.Sin(alertPhase) + 1f) * 0.5f;
-
-        // 3. Pulse RGB intensity between original color and alert tint (strengthens as progress nears 1.0)
         float colorPulseFactor = sineNormalized * Mathf.Lerp(0.4f, 1.0f, progress);
         Color blendedColor = Color.Lerp(originalSpriteColor, alertTint, colorPulseFactor);
-
-        // 4. Force exact original alpha to prevent opacity changes
         blendedColor.a = originalSpriteColor.a;
 
         visualSpriteRenderer.color = blendedColor;
     }
 
-    /// <summary>
-    /// Applies solid, high-contrast color during full-speed charge state.
-    /// </summary>
     public void SetChargeVisuals()
     {
-        if (visualSpriteRenderer != null)
-        {
-            visualSpriteRenderer.color = chargeTint;
-        }
+        if (visualSpriteRenderer == null) return;
+        if (damageReceiver != null && damageReceiver.IsFlashing) return; // Yield to DamageReceiver hit flash
+
+        visualSpriteRenderer.color = chargeTint;
     }
 
-    /// <summary>
-    /// Restores child sprite to default color and opacity.
-    /// </summary>
-    public void ResetVisuals()
+    public virtual void ResetVisuals()
     {
-        if (visualSpriteRenderer != null)
-        {
-            visualSpriteRenderer.color = originalSpriteColor;
-        }
+        if (visualSpriteRenderer == null) return;
+        if (damageReceiver != null && damageReceiver.IsFlashing) return; // Yield to DamageReceiver hit flash
+
+        visualSpriteRenderer.color = originalSpriteColor;
     }
 
     // --- BASE ENEMY OVERRIDES ---
 
     protected override void OnDamageReceived()
     {
-        ResetVisuals();
         stateMachine.ChangeState(Knockback);
     }
 
     protected override void OnDeathReceived()
     {
-        ResetVisuals();
+        // 1. Immediately turn off touch damage hitbox
+        SetTouchDamageActive(false);
+
+        // 2. Clear player stun lock if player was pinned when Donzer died
+        if (MainPlayer.Instance != null && MainPlayer.Instance.isStunLocked)
+        {
+            MainPlayer.Instance.ReleaseLockStun();
+        }
+
+        // 3. Disable all physical colliders on Donzer so player can pass through freely
+        Collider2D[] colliders = GetComponentsInChildren<Collider2D>();
+        foreach (Collider2D col in colliders)
+        {
+            col.enabled = false;
+        }
+
+        // 4. Halt movement physics
+        if (physics != null)
+        {
+            physics.StopWalk();
+            donzerPhysics.ResetSpeed();
+        }
+
         stateMachine.ChangeState(Death);
     }
-
     public override void ReturnToDefaultState()
     {
         ResetVisuals();

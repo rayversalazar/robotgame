@@ -63,6 +63,7 @@ public abstract class BaseEnemyPhysics : MonoBehaviour
 
     private void FlipTransform()
     {
+        if (baseEnemy != null && baseEnemy.currentDeathTimer > 0) return;
         // Inverts the local X scale while preserving Y and Z
         Vector3 localScale = transform.localScale;
         localScale.x = Mathf.Abs(localScale.x) * direction;
