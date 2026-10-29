@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class PlayerStateMachine : MonoBehaviour
 {
-    public BaseStatePlayer currentState { get; private set ; }
+    public BaseStatePlayer currentState { get; set ; }
 
     public void Initialize(BaseStatePlayer startingState)
     {

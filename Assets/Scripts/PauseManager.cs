@@ -6,27 +6,28 @@ public class PauseManager : MonoBehaviour
     [Header("UI Reference")]
     [SerializeField] private GameObject pauseCanvas;
 
-    private bool isPaused = false;
+    public static bool IsPaused { get; private set; }
 
     private void Start()
     {
-        // Ensure the menu is hidden when the game starts
         if (pauseCanvas != null)
         {
             pauseCanvas.SetActive(false);
         }
+        IsPaused = false;
     }
 
     private void OnEnable()
     {
-        // Subscribe to the new Pause action
+        // Subscribe to BOTH Player and UI action maps so Pause works in all states
         InputManager.playerAction.Pause.performed += OnPausePerformed;
+        InputManager.UIAction.Pause.performed += OnPausePerformed;
     }
 
     private void OnDisable()
     {
-        // Unsubscribe to prevent memory leaks
         InputManager.playerAction.Pause.performed -= OnPausePerformed;
+        InputManager.UIAction.Pause.performed -= OnPausePerformed;
     }
 
     private void OnPausePerformed(InputAction.CallbackContext context)
@@ -36,7 +37,7 @@ public class PauseManager : MonoBehaviour
 
     public void TogglePause()
     {
-        if (isPaused)
+        if (IsPaused)
         {
             ResumeGame();
         }
@@ -48,35 +49,38 @@ public class PauseManager : MonoBehaviour
 
     public void PauseGame()
     {
-        isPaused = true;
-        Time.timeScale = 0f; // Freezes game physics and animations
-        pauseCanvas.SetActive(true);
+        // Close the Scrap Menu if it's currently open before showing Pause UI
+        ScrapMenuToggle scrapMenu = FindFirstObjectByType<ScrapMenuToggle>();
+        if (scrapMenu != null)
+        {
+            scrapMenu.CloseMenu();
+        }
 
-        // Swap to UI controls so gameplay inputs are ignored
-        FindFirstObjectByType<InputManager>().EnableUIInput();
+        IsPaused = true;
+        Time.timeScale = 0f;
+        if (pauseCanvas != null) pauseCanvas.SetActive(true);
+
+        FindFirstObjectByType<InputManager>()?.EnableUIInput();
     }
 
     public void ResumeGame()
     {
-        isPaused = false;
-        Time.timeScale = 1f; // Restores normal game speed
-        pauseCanvas.SetActive(false);
+        IsPaused = false;
+        Time.timeScale = 1f;
+        if (pauseCanvas != null) pauseCanvas.SetActive(false);
 
-        // Swap back to standard player controls
-        FindFirstObjectByType<InputManager>().EnableGameplayInput();
+        FindFirstObjectByType<InputManager>()?.EnableGameplayInput();
     }
 
     public void LoadMainMenu()
     {
-        // You must unfreeze time before loading, otherwise the menu remains frozen
         Time.timeScale = 1f;
-
-        // Call your custom LevelManager using the updated enum
         LevelManager.Instance.LoadScene(SceneIndex.MainMenu);
     }
+
     public void QuitGame()
     {
-        Debug.Log("Exiting Game..."); // Confirms the click works in the Unity Editor
-        Application.Quit(); // Closes the final built .exe application
+        Debug.Log("Exiting Game...");
+        Application.Quit();
     }
 }

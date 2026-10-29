@@ -46,29 +46,43 @@ public class RetryManager : MonoBehaviour
 
     public void OnRetryClicked()
     {
+        // 1. Ensure time is unpaused
+        Time.timeScale = 1f;
+
+        // 2. Hide Pause Menu UI if clicking Retry while paused
+        PauseManager pauseManager = FindFirstObjectByType<PauseManager>();
+        if (pauseManager != null)
+        {
+            pauseManager.ResumeGame();
+        }
+
+        // 3. Hide Game Over UI
         if (gameOverCanvas != null)
         {
             gameOverCanvas.SetActive(false);
         }
 
-        // Restore health pools and HUD
-        MainPlayer.Instance.RestoreAllParts();
-
-        // Teleport to active spawn position
-        Vector2 targetSpawnPosition = Vector2.zero;
-
-        if (SpawnManager.Instance != null)
+        // 4. Restore health pools and HUD
+        if (MainPlayer.Instance != null)
         {
-            targetSpawnPosition = SpawnManager.Instance.GetSpawnPosition();
-        }
-        else if (fallbackRespawnPoint != null)
-        {
-            targetSpawnPosition = fallbackRespawnPoint.position;
+            MainPlayer.Instance.RestoreAllParts();
+
+            // Teleport to active spawn position
+            Vector2 targetSpawnPosition = Vector2.zero;
+
+            if (SpawnManager.Instance != null)
+            {
+                targetSpawnPosition = SpawnManager.Instance.GetSpawnPosition();
+            }
+            else if (fallbackRespawnPoint != null)
+            {
+                targetSpawnPosition = fallbackRespawnPoint.position;
+            }
+
+            MainPlayer.Instance.RespawnAt(targetSpawnPosition);
         }
 
-        MainPlayer.Instance.RespawnAt(targetSpawnPosition);
-
-        // Restore gameplay controls
+        // 5. Restore gameplay controls
         FindFirstObjectByType<InputManager>()?.EnableGameplayInput();
     }
 }

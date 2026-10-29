@@ -13,41 +13,53 @@ public class ScrapMenuToggle : MonoBehaviour
     {
         inputManager = FindFirstObjectByType<InputManager>();
 
-        // Subscribe to both maps so Tab works whether the menu is open or closed
         InputManager.playerAction.ToggleMenu.performed += OnToggle;
         InputManager.UIAction.ToggleMenu.performed += OnToggle;
 
-        // Ensure menu is closed when the game starts
-        uiCanvas.SetActive(false);
+        if (uiCanvas != null)
+        {
+            uiCanvas.SetActive(false);
+        }
     }
 
     private void OnDestroy()
     {
-        // Prevent memory leaks by unsubscribing when the scene changes
         InputManager.playerAction.ToggleMenu.performed -= OnToggle;
         InputManager.UIAction.ToggleMenu.performed -= OnToggle;
     }
 
     private void OnToggle(InputAction.CallbackContext context)
     {
+        if (uiCanvas == null) return;
+
         bool isOpening = !uiCanvas.activeSelf;
+
+        // Block opening Scrap Menu if the game is paused
+        if (isOpening && (Time.timeScale == 0f || PauseManager.IsPaused))
+        {
+            return;
+        }
+
         uiCanvas.SetActive(isOpening);
 
         if (isOpening)
         {
-            // Disables player movement and enables UI clicking
             inputManager.EnableUIInput();
-
-            // Optional: Uncomment the next line if you want the game to pause while in the menu
-            // Time.timeScale = 0f; 
         }
         else
         {
-            // Restores player movement
             inputManager.EnableGameplayInput();
+        }
+    }
 
-            // Optional: Uncomment the next line to unpause the game
-            // Time.timeScale = 1f; 
+    /// <summary>
+    /// Closes the Scrap Menu canvas without modifying input maps directly.
+    /// </summary>
+    public void CloseMenu()
+    {
+        if (uiCanvas != null && uiCanvas.activeSelf)
+        {
+            uiCanvas.SetActive(false);
         }
     }
 }

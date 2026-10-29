@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.IO.LowLevel.Unsafe;
 using UnityEngine;
 
 public class MainPlayer : MonoBehaviour
@@ -119,8 +120,13 @@ public class MainPlayer : MonoBehaviour
 
     void Start()
     {
+        if (physics != null)
+        {
+            UpdateEquipmentVisuals();
+        }
+
+        // 2. Start in Idle state explicitly
         stateMachine.Initialize(Idle);
-        UpdateEquipmentVisuals();
     }
 
     private void OnEnable()

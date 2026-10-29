@@ -9,6 +9,11 @@ public class BodyPart : MonoBehaviour
     public int maxHealth = 6;
     public int currentHealth;
 
+    /// <summary>
+    /// Returns current health as a 0.0 to 1.0 percentage float.
+    /// </summary>
+    public float HealthNormalized => maxHealth > 0 ? (float)currentHealth / maxHealth : 1f;
+
     [Header("Repair")]
     public int scrapCostPerRepair = 2;
     public int healthRestoredPerRepair = 3;
@@ -31,7 +36,7 @@ public class BodyPart : MonoBehaviour
 
         OnHealthChanged?.Invoke(this);
 
-        if (currentHealth ==0)
+        if (currentHealth == 0)
         {
             OnDestroyed?.Invoke(this);
         }

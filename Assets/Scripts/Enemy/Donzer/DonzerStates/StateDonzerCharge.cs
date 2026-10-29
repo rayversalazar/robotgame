@@ -1,3 +1,5 @@
+using UnityEngine;
+
 public class StateDonzerCharge : BaseStateEnemy
 {
     private DonzerEnemy donzer;
@@ -12,6 +14,7 @@ public class StateDonzerCharge : BaseStateEnemy
     public override void EnterState()
     {
         donzer.SetTouchDamageActive(true);
+        donzer.SetChargeVisuals(); // Set child sprite to solid charge color
         donzerPhysics.StartChargeTimer();
     }
 
@@ -23,7 +26,6 @@ public class StateDonzerCharge : BaseStateEnemy
         }
         else if (donzerPhysics.IsChargeDurationFinished())
         {
-            // Release player lock ONLY if charge times out without a wall crash
             if (MainPlayer.Instance != null)
             {
                 MainPlayer.Instance.ReleaseLockStun();
@@ -43,5 +45,6 @@ public class StateDonzerCharge : BaseStateEnemy
         donzer.SetTouchDamageActive(false);
         donzerPhysics.ResetSpeed();
         donzerPhysics.StopWalk();
+        donzer.ResetVisuals(); // Restore child sprite to original color/alpha
     }
 }

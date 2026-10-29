@@ -35,7 +35,8 @@ public class DonzerPhysics : BaseEnemyPhysics
     [Header("Alert Settings")]
     [SerializeField] private float alertDuration = 0.75f; // How long it winds up before charging
     private float currentAlertTimer;
-
+    public float AlertDuration => alertDuration;
+    public float AlertProgress => alertDuration > 0f ? Mathf.Clamp01(currentAlertTimer / alertDuration) : 1f;
 
     public void StartAlertTimer()
     {
@@ -153,7 +154,7 @@ public class DonzerPhysics : BaseEnemyPhysics
     [SerializeField] private float crashBounceForceY = 3f;
     [SerializeField] private float crashStunDuration = 1.5f; // Timer variable moved here
     private float currentCrashTimer;
-
+    public float CrashProgress => crashStunDuration > 0f ? Mathf.Clamp01(currentCrashTimer / crashStunDuration) : 1f;
     public void ApplyCrashBounce()
     {
         rb.linearVelocity = Vector2.zero;

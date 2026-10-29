@@ -97,6 +97,7 @@ public class PlayerPhysics : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         player = GetComponent<MainPlayer>();
         if (playerCollider == null) playerCollider = GetComponent<BoxCollider2D>();
+        SetLegHeightMode(false);
     }
 
     private void Start()

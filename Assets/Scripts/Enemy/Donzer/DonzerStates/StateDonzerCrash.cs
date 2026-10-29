@@ -1,7 +1,10 @@
+using UnityEngine;
+
 public class StateDonzerCrash : BaseStateEnemy
 {
     private DonzerEnemy donzer;
     private DonzerPhysics donzerPhysics;
+    private bool isVisualizingChargeUp;
 
     public StateDonzerCrash(BaseEnemy enemy, EnemyStateMachine enemyStateMachine) : base(enemy, enemyStateMachine)
     {
@@ -11,17 +14,20 @@ public class StateDonzerCrash : BaseStateEnemy
 
     public override void EnterState()
     {
+        isVisualizingChargeUp = false;
+
         donzer.SetTouchDamageActive(false);
+        donzer.ResetAlertPhase();
+        donzer.ResetVisuals();
+
         donzerPhysics.ApplyCrashBounce();
         donzerPhysics.StartCrashTimer();
 
-        // 1. Check if player is pinned in stun
+        // Clear stun lock and deal crash damage to player if pinned
         if (MainPlayer.Instance != null && MainPlayer.Instance.isStunLocked)
         {
-            // 2. Clear lock FIRST so HandleDamage sees isStunLocked == false
             MainPlayer.Instance.ReleaseLockStun();
 
-            // 3. Deal crash damage SECOND to launch player into Knockback
             DamageReceiver playerDamage = MainPlayer.Instance.damageReceiver;
             if (playerDamage != null)
             {
@@ -32,9 +38,26 @@ public class StateDonzerCrash : BaseStateEnemy
 
     public override void StateUpdate()
     {
+        bool seesPlayer = donzerPhysics.SeePlayerHorizontally();
+
+        // 1. Dynamic visual pulse when player is in vision during recovery
+        if (seesPlayer)
+        {
+            donzer.AnimateAlertVisuals(Time.deltaTime, donzerPhysics.CrashProgress);
+            isVisualizingChargeUp = true;
+        }
+        else if (isVisualizingChargeUp)
+        {
+            // Cancel and reset sprite color immediately when out of vision
+            donzer.ResetVisuals();
+            donzer.ResetAlertPhase();
+            isVisualizingChargeUp = false;
+        }
+
+        // 2. Evaluate state transitions when crash stun finishes
         if (donzerPhysics.IsCrashDurationFinished())
         {
-            if (donzerPhysics.SeePlayerHorizontally())
+            if (seesPlayer)
             {
                 enemyStateMachine.ChangeState(donzer.Charge);
             }
@@ -48,5 +71,11 @@ public class StateDonzerCrash : BaseStateEnemy
     public override void ExitState()
     {
         donzerPhysics.ResetSpeed();
+
+        // Reset sprite visuals if exiting to Idle or Knockback
+        if (donzer.stateMachine.currentState != donzer.Charge)
+        {
+            donzer.ResetVisuals();
+        }
     }
 }
