@@ -120,7 +120,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &8886674414380514640
 Transform:
   m_ObjectHideFlags: 0
@@ -252,7 +252,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   hoverHeightAboveGround: 7.34
-  hoverHorizontalDistance: 3
+  hoverHorizontalDistance: 0.96
   groundLayer:
     serializedVersion: 2
     m_Bits: 64
@@ -287,10 +287,10 @@ MonoBehaviour:
   isFacingRight: 1
   _baseKnockbackForceX: 5
   _baseKnockbackForceY: 3
-  flySpeed: 5
+  flySpeed: 8.11
   enemyWeightValue: 5
   waypointReachDistance: 0.2
-  reachTargetThreshold: 1
+  reachTargetThreshold: 12
   pathRecalculateInterval: 0.1
   minGroundClearance: 2.5
   forwardCheckDistance: 1.5
@@ -310,7 +310,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 98d415a50ad50434d827e7b9bdd06b90, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DamageReceiver
-  maxHP: 1
+  maxHP: 2
   <currentHP>k__BackingField: 0
   entityWeight: 0
   frontMultiplier: 0
@@ -321,7 +321,7 @@ MonoBehaviour:
   frontBiasThreshold: 0.3
   spriteRenderers: []
   flashColor: {r: 1, g: 0, b: 0, a: 1}
-  flashDuration: 0.1
+  flashDuration: 0.2
   entityBody: {fileID: 0}
   currentFacingDirection: 1
 --- !u!120 &5968763826759928859
@@ -350,7 +350,7 @@ LineRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
+  - {fileID: 2100000, guid: 182bc9bf14154504c980c86ce7af5237, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -424,8 +424,8 @@ LineRenderer:
       m_ColorSpace: -1
       m_NumColorKeys: 2
       m_NumAlphaKeys: 2
-    numCornerVertices: 0
-    numCapVertices: 0
+    numCornerVertices: 4
+    numCapVertices: 8
     alignment: 0
     textureMode: 0
     textureScale: {x: 1, y: 1}

@@ -12,20 +12,25 @@ public class PlayerHitbox : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
+        if (player == null) return;
+
         // Prevents hitting the same exact enemy multiple times in one dash
         if (!player.enemiesHit.Add(collision)) return;
 
         if (collision.TryGetComponent(out DamageReceiver enemyReceiver))
         {
-            player.enemyWasHit = true;
-            // Passes the player's weight and exact position to the enemy
-            enemyReceiver.TakeDamage(attackDamage, player.damageReceiver.entityWeight, player.transform.position);
+            player.enemyWasHit = true; //[cite: 8]
+            // Passes the player's combined mass (base + item weight) and position to the enemy
+            enemyReceiver.TakeDamage(attackDamage, player.TotalPlayerMass, player.transform.position); //[cite: 8]
         }
     }
 
     private void OnDisable()
     {
-        // Automatically clears the hit list when the dash finishes
-        player.enemiesHit.Clear();
+        if (player != null)
+        {
+            // Automatically clears the hit list when the dash finishes
+            player.enemiesHit.Clear();
+        }
     }
 }

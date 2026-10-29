@@ -16,3 +16,7 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: 1ab94d68dbe71244c8ce6d7659849d66, type: 3}
   description: Allows attack blocking and ground pound.
   ability: 4
+  itemWeight: 1
+  horizontalSpeedMult: 1.1
+  upwardSpeedMult: 1
+  downwardSpeedMult: 0.7

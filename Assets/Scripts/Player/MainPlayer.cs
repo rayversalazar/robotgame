@@ -27,7 +27,7 @@ public class MainPlayer : MonoBehaviour
     [SerializeField] public GameObject shieldVisual;     // DownDash
     [SerializeField] public GameObject wheelLegVisual;   // Dash
     [SerializeField] public GameObject springLegVisual;  // HighJump
-    [SerializeField] public GameObject doubleJumpVisual;  // doubleJump
+    [SerializeField] public GameObject doubleJumpVisual; // doubleJump
 
     // Leg Priority Tracking
     private List<GadgetAbility> legEquipHistory = new List<GadgetAbility>();
@@ -70,6 +70,50 @@ public class MainPlayer : MonoBehaviour
         }
     }
     public bool isStunLocked;
+
+    // --- WEIGHT & SPEED MULTIPLIERS ---
+    public float TotalHorizontalSpeedMult => GetCombinedHorizontalMult();
+    public float TotalUpwardSpeedMult => GetCombinedUpwardMult();
+    public float TotalDownwardSpeedMult => GetCombinedDownwardMult();
+
+    private float GetCombinedHorizontalMult()
+    {
+        float mult = 1.0f;
+        if (gadgetEquipment == null) return mult;
+
+        for (int i = 0; i < gadgetEquipment.LoadoutSize; i++)
+        {
+            GadgetData gadget = gadgetEquipment.GetGadget(i);
+            if (gadget != null) mult *= gadget.HorizontalSpeedMult;
+        }
+        return mult;
+    }
+
+    private float GetCombinedUpwardMult()
+    {
+        float mult = 1.0f;
+        if (gadgetEquipment == null) return mult;
+
+        for (int i = 0; i < gadgetEquipment.LoadoutSize; i++)
+        {
+            GadgetData gadget = gadgetEquipment.GetGadget(i);
+            if (gadget != null) mult *= gadget.UpwardSpeedMult;
+        }
+        return mult;
+    }
+
+    private float GetCombinedDownwardMult()
+    {
+        float mult = 1.0f;
+        if (gadgetEquipment == null) return mult;
+
+        for (int i = 0; i < gadgetEquipment.LoadoutSize; i++)
+        {
+            GadgetData gadget = gadgetEquipment.GetGadget(i);
+            if (gadget != null) mult *= gadget.DownwardSpeedMult;
+        }
+        return mult;
+    }
 
     [Header("Other Attributes")]
     public float enemyPositionXFromPlayer;
@@ -125,7 +169,6 @@ public class MainPlayer : MonoBehaviour
             UpdateEquipmentVisuals();
         }
 
-        // 2. Start in Idle state explicitly
         stateMachine.Initialize(Idle);
     }
 
@@ -149,9 +192,21 @@ public class MainPlayer : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Call this whenever equipment is equipped or unequipped in inventory/gadget system.
-    /// </summary>
+    public float TotalItemWeight => GetTotalItemWeight();
+
+    private float GetTotalItemWeight()
+    {
+        float total = 0f;
+        if (gadgetEquipment == null) return total;
+
+        for (int i = 0; i < gadgetEquipment.LoadoutSize; i++)
+        {
+            GadgetData gadget = gadgetEquipment.GetGadget(i);
+            if (gadget != null) total += gadget.ItemWeight;
+        }
+        return total;
+    }
+    public float TotalPlayerMass => (damageReceiver != null ? damageReceiver.entityWeight : 10f) + TotalItemWeight;
     public void UpdateEquipmentVisuals()
     {
         if (gadgetEquipment == null) return;
@@ -163,10 +218,14 @@ public class MainPlayer : MonoBehaviour
         if (torsoVisual != null) torsoVisual.SetActive(true);
         if (doubleJumpVisual != null) doubleJumpVisual.SetActive(CanDoubleJump);
 
-        // 2. Leg Priority Management
-        SyncLegEquipHistory(GadgetAbility.Dash, CanDash);
-        SyncLegEquipHistory(GadgetAbility.HighJump, CanJump);
+        // 2. Leg Priority Management (Check raw loadout presence, NOT CanDash/CanJump)
+        bool isDashEquipped = gadgetEquipment.IsAbilityEquipped(GadgetAbility.Dash);
+        bool isJumpEquipped = gadgetEquipment.IsAbilityEquipped(GadgetAbility.HighJump);
 
+        SyncLegEquipHistory(GadgetAbility.Dash, isDashEquipped);
+        SyncLegEquipHistory(GadgetAbility.HighJump, isJumpEquipped);
+
+        // 3. Read top of history stack for active sprite
         GadgetAbility activeLeg = legEquipHistory.Count > 0 ? legEquipHistory[legEquipHistory.Count - 1] : GadgetAbility.None;
 
         bool showWheel = (activeLeg == GadgetAbility.Dash);
@@ -175,7 +234,7 @@ public class MainPlayer : MonoBehaviour
         if (wheelLegVisual != null) wheelLegVisual.SetActive(showWheel);
         if (springLegVisual != null) springLegVisual.SetActive(showSpring);
 
-        // 3. Update physics height based on leg presence
+        // 4. Update physics height based on leg presence
         bool hasAnyLeg = (showWheel || showSpring);
         if (physics != null)
         {
@@ -187,7 +246,7 @@ public class MainPlayer : MonoBehaviour
     {
         if (isEquipped && !legEquipHistory.Contains(ability))
         {
-            legEquipHistory.Add(ability); // Latest equipped pushed to top
+            legEquipHistory.Add(ability);
         }
         else if (!isEquipped && legEquipHistory.Contains(ability))
         {
@@ -321,37 +380,39 @@ public class MainPlayer : MonoBehaviour
         if (armPart != null) armPart.FullRestore();
     }
 
-    public bool CanJump => gadgetEquipment != null && gadgetEquipment.IsAbilityEquipped(GadgetAbility.HighJump);
-    public bool CanDash => gadgetEquipment != null && gadgetEquipment.IsAbilityEquipped(GadgetAbility.Dash);
+    // --- LEG PRIORITY HELPER ---
+    /// <summary>
+    /// Returns the most recently equipped leg ability currently active in the history stack.
+    /// </summary>
+    public GadgetAbility ActiveLegAbility => legEquipHistory.Count > 0 ? legEquipHistory[legEquipHistory.Count - 1] : GadgetAbility.None;
+
+    // --- ABILITY PERMISSIONS ---
+    // Leg abilities require BOTH being equipped in loadout AND being the active leg in history
+    public bool CanJump => gadgetEquipment != null && gadgetEquipment.IsAbilityEquipped(GadgetAbility.HighJump) && ActiveLegAbility == GadgetAbility.HighJump;
+    public bool CanDash => gadgetEquipment != null && gadgetEquipment.IsAbilityEquipped(GadgetAbility.Dash) && ActiveLegAbility == GadgetAbility.Dash;
+
+    // Non-leg abilities work whenever equipped
     public bool CanDownDash => gadgetEquipment != null && gadgetEquipment.IsAbilityEquipped(GadgetAbility.Shield);
     public bool CanDoubleJump => gadgetEquipment != null && gadgetEquipment.IsAbilityEquipped(GadgetAbility.DoubleJump);
     public bool CanWallClimb => gadgetEquipment != null && gadgetEquipment.IsAbilityEquipped(GadgetAbility.WallClimb);
     public bool CanHover => gadgetEquipment != null && gadgetEquipment.IsAbilityEquipped(GadgetAbility.Hover);
 
-    /// <summary>
-    /// Enables a specific item visual while disabling all other equipment visuals.
-    /// The torso visual remains active.
-    /// </summary>
-    /// <param name="activeVisual">The child GameObject visual to enable (pass null to hide all equipment visuals).</param>
     public void EnableExclusiveItemVisual(GameObject activeVisual)
     {
-        // 1. Torso always remains enabled
         if (torsoVisual != null)
         {
             torsoVisual.SetActive(true);
         }
 
-        // 2. Array of all optional equipment visuals
         GameObject[] equipmentVisuals = new GameObject[]
         {
-        headVisual,
-        spikesVisual,
-        shieldVisual,
-        wheelLegVisual,
-        springLegVisual
+            headVisual,
+            spikesVisual,
+            shieldVisual,
+            wheelLegVisual,
+            springLegVisual
         };
 
-        // 3. Enable only the target visual, disable the rest
         foreach (GameObject visual in equipmentVisuals)
         {
             if (visual != null)
@@ -360,7 +421,6 @@ public class MainPlayer : MonoBehaviour
             }
         }
 
-        // 4. Automatically sync leg height in physics if the active visual is a leg attachment
         bool isLegActive = (activeVisual != null && (activeVisual == wheelLegVisual || activeVisual == springLegVisual));
         if (physics != null)
         {

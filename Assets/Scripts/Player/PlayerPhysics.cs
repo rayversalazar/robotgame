@@ -25,18 +25,19 @@ public class PlayerPhysics : MonoBehaviour
 
     [Header("Weigh and Penalty Factor")]
     [SerializeField] float weightPenaltyFactor;
+    float TotalEntityWeight => player.damageReceiver.entityWeight + player.TotalItemWeight;
 
-    float Weight => 1f + (player.damageReceiver.entityWeight * weightPenaltyFactor);
+    float Weight => 1f + (TotalEntityWeight * weightPenaltyFactor);
     float EnemyWeight => 1f + (player.enemyWeight * weightPenaltyFactor);
 
     [Header("Walk")]
     [SerializeField] float _baseMovementSpeed;
-    float MovementSpeed => _baseMovementSpeed / Weight;
+    float MovementSpeed => (_baseMovementSpeed * player.TotalHorizontalSpeedMult) / Weight;
 
     [Header("Jump")]
     [SerializeField] float _baseJumpForce;
     [SerializeField] float _weakJumpForce;
-    float JumpForce => (player.CanJump ? _baseJumpForce : _weakJumpForce) / Weight;
+    float JumpForce => ((player.CanJump ? _baseJumpForce : _weakJumpForce) * player.TotalUpwardSpeedMult) / Weight;
     [SerializeField] float jumpFallDampening;
     [SerializeField] float setCoyoteJump;
     public float currentCoyoteJump;
@@ -60,7 +61,7 @@ public class PlayerPhysics : MonoBehaviour
 
     [Header("Dash")]
     [SerializeField] float _baseDashforce;
-    float DashForce => _baseDashforce / Weight;
+    float DashForce => (_baseDashforce * player.TotalHorizontalSpeedMult) / Weight;
     [SerializeField] float setDashDuration;
     public float currentDashDuration;
     [SerializeField] float setDashCooldown;
@@ -71,7 +72,10 @@ public class PlayerPhysics : MonoBehaviour
     [SerializeField] float wallSensorCastDistance;
     [SerializeField] LayerMask wallLayer;
     [SerializeField] Vector2 _baseWallJumpForce;
-    Vector2 WallJumpForce => new Vector2(_baseWallJumpForce.x / Weight, _baseWallJumpForce.y / Weight);
+    Vector2 WallJumpForce => new Vector2(
+        (_baseWallJumpForce.x * player.TotalHorizontalSpeedMult) / Weight,
+        (_baseWallJumpForce.y * player.TotalUpwardSpeedMult) / Weight
+    );
     [SerializeField] float setWallJumpDuration;
     public float currentWallJumpDuration;
     [SerializeField] int maxUnequippedWallClimbs = 2;
@@ -81,7 +85,7 @@ public class PlayerPhysics : MonoBehaviour
 
     [Header("Hover")]
     [SerializeField] float _baseHoverXSpeed;
-    float HoverXSpeed => _baseHoverXSpeed / Weight;
+    float HoverXSpeed => (_baseHoverXSpeed * player.TotalHorizontalSpeedMult) / Weight;
     [SerializeField] float _baseHoverYDampening;
     float HoverYDampening => _baseHoverYDampening / Weight;
 
@@ -118,11 +122,26 @@ public class PlayerPhysics : MonoBehaviour
         {
             player.damageReceiver.currentFacingDirection = faceDirection;
         }
+
+        ApplyDownwardGravity();
     }
 
-    /// <summary>
-    /// Swaps the player collider size, offset, and ground sensor cast distance depending on leg state.
-    /// </summary>
+    private void ApplyDownwardGravity()
+    {
+        // Scale gravity scale when falling downward so Downward Speed Mult speeds up falls
+        if (rb.gravityScale > 0)
+        {
+            if (rb.linearVelocityY < -0.1f)
+            {
+                rb.gravityScale = defaultGravity * player.TotalDownwardSpeedMult;
+            }
+            else
+            {
+                rb.gravityScale = defaultGravity;
+            }
+        }
+    }
+
     public void SetLegHeightMode(bool hasLegs)
     {
         if (playerCollider != null)
@@ -130,14 +149,12 @@ public class PlayerPhysics : MonoBehaviour
             Vector2 newSize = hasLegs ? tallColliderSize : leglessColliderSize;
             Vector2 newOffset = hasLegs ? tallColliderOffset : leglessColliderOffset;
 
-            // Calculate bottom edge relative to transform before and after resize
             float oldBottom = playerCollider.offset.y - (playerCollider.size.y / 2f);
             float newBottom = newOffset.y - (newSize.y / 2f);
 
             playerCollider.size = newSize;
             playerCollider.offset = newOffset;
 
-            // If equipping legs while on the ground, shift transform up to prevent floor clipping
             float heightDifference = oldBottom - newBottom;
             if (heightDifference > 0 && OnGround())
             {
@@ -283,8 +300,10 @@ public class PlayerPhysics : MonoBehaviour
     {
         currentAdditionalJump = setAdditionalJump;
     }
+
     [Header("Visual Container Reference")]
-    [SerializeField] private Transform visualsTransform; // Drag the 'visuals' child GameObject here
+    [SerializeField] private Transform visualsTransform;
+
     private void FacingDirection()
     {
         if (isFacingRight && control.horizontalInput == -1)
@@ -345,29 +364,20 @@ public class PlayerPhysics : MonoBehaviour
 
     private void OnDrawGizmosSelected()
     {
-        // 1. LEGLESS MODE (Yellow)
-        // Box Collider Outline
         Gizmos.color = Color.yellow;
         Vector3 leglessCenter = transform.position + (Vector3)leglessColliderOffset;
         Gizmos.DrawWireCube(leglessCenter, leglessColliderSize);
 
-        // Ground Sensor Box
-        Gizmos.color = new Color(1f, 0.92f, 0.016f, 0.5f); // Dotted/Softer Yellow
+        Gizmos.color = new Color(1f, 0.92f, 0.016f, 0.5f);
         Gizmos.DrawWireCube(transform.position + Vector3.down * leglessGroundSensorCastDistance, groundSensorSize);
 
-
-        // 2. TALL / LEGS EQUIPPED MODE (Magenta)
-        // Box Collider Outline
         Gizmos.color = Color.magenta;
         Vector3 tallCenter = transform.position + (Vector3)tallColliderOffset;
         Gizmos.DrawWireCube(tallCenter, tallColliderSize);
 
-        // Ground Sensor Box
-        Gizmos.color = new Color(1f, 0f, 1f, 0.5f); // Dotted/Softer Magenta
+        Gizmos.color = new Color(1f, 0f, 1f, 0.5f);
         Gizmos.DrawWireCube(transform.position + Vector3.down * tallGroundSensorCastDistance, groundSensorSize);
 
-
-        // 3. WALL SENSOR (Red)
         Gizmos.color = Color.red;
         Vector2 startPos = (Vector2)transform.position + wallSensorOrigin;
         Vector2 endPos = startPos + (Vector2.right * faceDirection * wallSensorCastDistance);

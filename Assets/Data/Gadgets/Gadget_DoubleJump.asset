@@ -16,3 +16,7 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: 567ce0e2f8e470b4ea6e02d88e53cce8, type: 3}
   description: Allows double jump.
   ability: 1
+  itemWeight: 3
+  horizontalSpeedMult: 1
+  upwardSpeedMult: 1.1
+  downwardSpeedMult: 1
