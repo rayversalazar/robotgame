@@ -9,26 +9,36 @@ public class PlayerUIConnector : MonoBehaviour
     [Header("Body Part Routing")]
     public BodyPart headPart;
     public BodyPart chestPart;
-    public BodyPart armPart; // Represents the shared UI health pool for both arms
+    public BodyPart armPart;
 
     private void Start()
     {
-        if (MainPlayer.Instance != null)
+        if (MainPlayer.Instance == null)
         {
-            // Inject the UI economy and equipment into the player
+            Debug.LogWarning("[PlayerUIConnector] Could not find MainPlayer.Instance!");
+            return;
+        }
+
+        // 1. Hook initial references if MainPlayer doesn't have them yet
+        if (MainPlayer.Instance.gadgetEquipment == null)
+        {
             MainPlayer.Instance.scrapWallet = scrapWallet;
             MainPlayer.Instance.gadgetEquipment = gadgetEquipment;
-
-            // Connect the physical Body Parts directly to the player
-            MainPlayer.Instance.headPart = headPart;
-            MainPlayer.Instance.chestPart = chestPart;
-            MainPlayer.Instance.armPart = armPart;
-
-            Debug.Log("Player successfully connected to ScrapSystem UI and Body Parts.");
         }
         else
         {
-            Debug.LogWarning("PlayerUIConnector could not find MainPlayer.Instance!");
+            // Player ALREADY has persistent equipment data—refresh visual equipment state
+            MainPlayer.Instance.UpdateEquipmentVisuals();
         }
+
+        // 2. Assign body parts on initial load
+        if (MainPlayer.Instance.headPart == null)
+        {
+            MainPlayer.Instance.headPart = headPart;
+            MainPlayer.Instance.chestPart = chestPart;
+            MainPlayer.Instance.armPart = armPart;
+        }
+
+        Debug.Log("[PlayerUIConnector] Player successfully connected to UI.");
     }
 }

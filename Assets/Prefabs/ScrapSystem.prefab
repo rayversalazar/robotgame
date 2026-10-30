@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 2719686510267458124}
   - component: {fileID: 8227142461683654780}
   - component: {fileID: 2190403796975852199}
-  - component: {fileID: 9124757452204246310}
   - component: {fileID: 8748862728693822820}
   - component: {fileID: 3428784895769698259}
   - component: {fileID: 1437568268879436726}
@@ -80,23 +79,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &9124757452204246310
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 857985206814584875}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2ec86512710bcb04fbe7bf57d9241e9c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BodyPart
-  partName: Arm
-  maxHealth: 8
-  currentHealth: 0
-  scrapCostPerRepair: 4
-  healthRestoredPerRepair: 2
 --- !u!114 &8748862728693822820
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -109,8 +91,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 956bd9cddccf85741b03be92a2781c89, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RepairDropTarget
-  wallet: {fileID: 7345306411214802196}
-  part: {fileID: 9124757452204246310}
+  targetPart: 2
+  wallet: {fileID: 0}
+  part: {fileID: 0}
 --- !u!114 &3428784895769698259
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -123,7 +106,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 989e33d38c254f949b68e654dd185f15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BodyPartVisual
-  part: {fileID: 9124757452204246310}
+  targetPart: 2
+  part: {fileID: 0}
   targetImage: {fileID: 2190403796975852199}
   colorScheme: {fileID: 11400000, guid: 7a40218b617048546af0085a3a1a3e0f, type: 2}
 --- !u!114 &1437568268879436726
@@ -471,8 +455,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bd09a850db43ebe44a2b59d105a40687, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NewAssembly::GadgetInventoryUI
-  inventory: {fileID: 4107442475772969259}
-  equipment: {fileID: 4640238218716274213}
+  inventory: {fileID: 0}
+  equipment: {fileID: 0}
   slotViews:
   - {fileID: 4715775723203352457}
   - {fileID: 5438304507219630773}
@@ -489,7 +473,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 82996aa188d2ae240a8b9994f26fb762, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NewAssembly::UnequipDropTarget
-  equipment: {fileID: 4640238218716274213}
+  equipment: {fileID: 0}
 --- !u!1 &1725692396525224069
 GameObject:
   m_ObjectHideFlags: 0
@@ -576,7 +560,6 @@ GameObject:
   - component: {fileID: 3099481535169456559}
   - component: {fileID: 7592150392963159889}
   - component: {fileID: 165788993516528833}
-  - component: {fileID: 2201295692165553563}
   - component: {fileID: 830629606280990308}
   - component: {fileID: 2606948508770541568}
   - component: {fileID: 8742598125691858380}
@@ -645,23 +628,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &2201295692165553563
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2271126298645907435}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2ec86512710bcb04fbe7bf57d9241e9c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BodyPart
-  partName: Head
-  maxHealth: 6
-  currentHealth: 0
-  scrapCostPerRepair: 2
-  healthRestoredPerRepair: 3
 --- !u!114 &830629606280990308
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -674,8 +640,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 956bd9cddccf85741b03be92a2781c89, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RepairDropTarget
-  wallet: {fileID: 7345306411214802196}
-  part: {fileID: 2201295692165553563}
+  targetPart: 0
+  wallet: {fileID: 0}
+  part: {fileID: 0}
 --- !u!114 &2606948508770541568
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -688,7 +655,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 989e33d38c254f949b68e654dd185f15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BodyPartVisual
-  part: {fileID: 2201295692165553563}
+  targetPart: 0
+  part: {fileID: 0}
   targetImage: {fileID: 165788993516528833}
   colorScheme: {fileID: 11400000, guid: 7a40218b617048546af0085a3a1a3e0f, type: 2}
 --- !u!114 &8742598125691858380
@@ -814,58 +782,6 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
---- !u!1 &2444996915813658021
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 4080720052586821737}
-  - component: {fileID: 4107442475772969259}
-  m_Layer: 0
-  m_Name: GadgetInventory
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &4080720052586821737
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2444996915813658021}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 651.7693, y: 600.85547, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 3844921106281253591}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &4107442475772969259
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2444996915813658021}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 42c22fff169ee2147a45a10ed351c3f6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: NewAssembly::GadgetInventory
-  capacity: 3
-  testGadgets:
-  - {fileID: 11400000, guid: 686ab320cff3d294688d715a5303b63d, type: 2}
-  - {fileID: 11400000, guid: 842fd8fb762921848a6be089ef76c95c, type: 2}
-  - {fileID: 11400000, guid: f8713bf98f7eada4d9f70b67fd71a675, type: 2}
-  - {fileID: 11400000, guid: d06546eea6b97764fb0a80b0aa2f76d6, type: 2}
-  - {fileID: 11400000, guid: 1782fb441a1b8054fa5252ab22af7462, type: 2}
-  - {fileID: 11400000, guid: 8dd31ac1ef57fe745b7f1a37bc1d0372, type: 2}
 --- !u!1 &2681511475269854198
 GameObject:
   m_ObjectHideFlags: 0
@@ -1031,53 +947,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26982798edfca364f8104853a93859d1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ScrapCounterUI
-  wallet: {fileID: 7345306411214802196}
+  wallet: {fileID: 0}
   label: {fileID: 465799967981563391}
---- !u!1 &2855681730654766049
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 4004545779094611264}
-  - component: {fileID: 7345306411214802196}
-  m_Layer: 0
-  m_Name: ScrapWallet
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &4004545779094611264
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2855681730654766049}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 1210, y: 490, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 3844921106281253591}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &7345306411214802196
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2855681730654766049}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 402eff531c482294abc127729c891c5c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ScrapWallet
-  startingScrap: 10
 --- !u!1 &2948179405539593364
 GameObject:
   m_ObjectHideFlags: 0
@@ -1271,8 +1142,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 19d32d5f9f359a0489711842a13a06c6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NewAssembly::TrashDropTarget
-  inventory: {fileID: 4107442475772969259}
-  wallet: {fileID: 7345306411214802196}
+  inventory: {fileID: 0}
+  wallet: {fileID: 0}
   frame: {fileID: 845312591080873835}
   hoverSprite: {fileID: 21300000, guid: fd8011e209f709b4588e298cf1683d89, type: 3}
   minScrap: 2
@@ -1681,11 +1552,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1843ab6dac3feae46b86acb51b088e2c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NewAssembly::TestPanel
-  wallet: {fileID: 7345306411214802196}
-  head: {fileID: 2201295692165553563}
-  chest: {fileID: 4946783788564346013}
-  arm: {fileID: 9124757452204246310}
-  inventory: {fileID: 4107442475772969259}
+  wallet: {fileID: 0}
+  head: {fileID: 0}
+  chest: {fileID: 0}
+  arm: {fileID: 0}
+  inventory: {fileID: 0}
   testGadgets:
   - {fileID: 11400000, guid: 686ab320cff3d294688d715a5303b63d, type: 2}
   - {fileID: 11400000, guid: 842fd8fb762921848a6be089ef76c95c, type: 2}
@@ -1909,52 +1780,6 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!1 &5931987377394966084
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 292199136517162466}
-  - component: {fileID: 4640238218716274213}
-  m_Layer: 0
-  m_Name: GadgetEquipment
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &292199136517162466
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5931987377394966084}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 1016.15497, y: 551.487, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 3844921106281253591}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &4640238218716274213
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5931987377394966084}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 367bc60d99ffd09429ec331eec8a0c1e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: NewAssembly::GadgetEquipment
-  inventory: {fileID: 4107442475772969259}
-  loadoutSize: 3
 --- !u!1 &6223256052736682856
 GameObject:
   m_ObjectHideFlags: 0
@@ -2120,7 +1945,6 @@ GameObject:
   - component: {fileID: 689682198733341274}
   - component: {fileID: 5791415540677919784}
   - component: {fileID: 1743150555946946815}
-  - component: {fileID: 4946783788564346013}
   - component: {fileID: 2123420352856171830}
   - component: {fileID: 8108932480333514928}
   - component: {fileID: 2270319014773667790}
@@ -2189,23 +2013,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &4946783788564346013
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6293518619332942919}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2ec86512710bcb04fbe7bf57d9241e9c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BodyPart
-  partName: Chest
-  maxHealth: 10
-  currentHealth: 0
-  scrapCostPerRepair: 5
-  healthRestoredPerRepair: 2
 --- !u!114 &2123420352856171830
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2218,8 +2025,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 956bd9cddccf85741b03be92a2781c89, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RepairDropTarget
-  wallet: {fileID: 7345306411214802196}
-  part: {fileID: 4946783788564346013}
+  targetPart: 1
+  wallet: {fileID: 0}
+  part: {fileID: 0}
 --- !u!114 &8108932480333514928
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2232,7 +2040,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 989e33d38c254f949b68e654dd185f15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BodyPartVisual
-  part: {fileID: 4946783788564346013}
+  targetPart: 1
+  part: {fileID: 0}
   targetImage: {fileID: 1743150555946946815}
   colorScheme: {fileID: 11400000, guid: 7a40218b617048546af0085a3a1a3e0f, type: 2}
 --- !u!114 &2270319014773667790
@@ -2294,9 +2103,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: NewAssembly::ExposureTracker
   parts:
-  - {fileID: 2201295692165553563}
-  - {fileID: 4946783788564346013}
-  - {fileID: 9124757452204246310}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
 --- !u!1 &7205812078643699176
 GameObject:
   m_ObjectHideFlags: 0
@@ -2381,7 +2190,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3844921106281253591}
-  - component: {fileID: 6740453573027950664}
   - component: {fileID: 9013023488119006251}
   m_Layer: 0
   m_Name: ScrapSystem
@@ -2404,29 +2212,9 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7110950484383717434}
-  - {fileID: 4004545779094611264}
-  - {fileID: 4080720052586821737}
-  - {fileID: 292199136517162466}
   - {fileID: 8349391847267803277}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &6740453573027950664
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7971674489049837352}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c7fff78a962ff854780011835e8e157c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerUIConnector
-  scrapWallet: {fileID: 7345306411214802196}
-  gadgetEquipment: {fileID: 4640238218716274213}
-  headPart: {fileID: 2201295692165553563}
-  chestPart: {fileID: 4946783788564346013}
-  armPart: {fileID: 9124757452204246310}
 --- !u!114 &9013023488119006251
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2924,7 +2712,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 215a6c8777b2aa84eb70a48e8fbbbcb4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NewAssembly::GadgetEquipmentUI
-  equipment: {fileID: 4640238218716274213}
+  equipment: {fileID: 0}
   slotViews:
   - {fileID: 9218919306946010532}
   - {fileID: 6235123080923766733}
@@ -3160,8 +2948,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 956bd9cddccf85741b03be92a2781c89, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RepairDropTarget
-  wallet: {fileID: 7345306411214802196}
-  part: {fileID: 9124757452204246310}
+  targetPart: 2
+  wallet: {fileID: 0}
+  part: {fileID: 0}
 --- !u!114 &2679228942734371521
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3174,7 +2963,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 989e33d38c254f949b68e654dd185f15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BodyPartVisual
-  part: {fileID: 9124757452204246310}
+  targetPart: 2
+  part: {fileID: 0}
   targetImage: {fileID: 5776850422042074709}
   colorScheme: {fileID: 11400000, guid: 7a40218b617048546af0085a3a1a3e0f, type: 2}
 --- !u!114 &6482035089983429662
@@ -3528,7 +3318,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eeb50068223b9f0439b7d66bd3098a10, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NewAssembly::EquipDropTarget
-  equipment: {fileID: 4640238218716274213}
+  equipment: {fileID: 0}
 --- !u!114 &411953831848752282
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3556,8 +3346,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc8772618c0a19d409607590d5e4d425, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NewAssembly::GadgetDragSource
-  inventory: {fileID: 4107442475772969259}
-  equipment: {fileID: 4640238218716274213}
+  isLoadoutSlot: 0
+  inventory: {fileID: 0}
+  equipment: {fileID: 0}
 --- !u!114 &4567261269081736313 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1692192769036791751, guid: 604dcc0c944f51a4aae048695c5724bc, type: 3}
@@ -3845,7 +3636,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc8772618c0a19d409607590d5e4d425, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NewAssembly::GadgetDragSource
-  inventory: {fileID: 4107442475772969259}
+  isLoadoutSlot: 0
+  inventory: {fileID: 0}
   equipment: {fileID: 0}
 --- !u!114 &4313995868425669313
 MonoBehaviour:
@@ -3859,7 +3651,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 82996aa188d2ae240a8b9994f26fb762, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NewAssembly::UnequipDropTarget
-  equipment: {fileID: 4640238218716274213}
+  equipment: {fileID: 0}
 --- !u!1001 &4136246524406629199
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4106,7 +3898,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eeb50068223b9f0439b7d66bd3098a10, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NewAssembly::EquipDropTarget
-  equipment: {fileID: 4640238218716274213}
+  equipment: {fileID: 0}
 --- !u!114 &9218919306946010532
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4134,8 +3926,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc8772618c0a19d409607590d5e4d425, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NewAssembly::GadgetDragSource
-  inventory: {fileID: 4107442475772969259}
-  equipment: {fileID: 4640238218716274213}
+  isLoadoutSlot: 0
+  inventory: {fileID: 0}
+  equipment: {fileID: 0}
 --- !u!114 &8436120922991599149 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1692192769036791751, guid: 604dcc0c944f51a4aae048695c5724bc, type: 3}
@@ -4271,7 +4064,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc8772618c0a19d409607590d5e4d425, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NewAssembly::GadgetDragSource
-  inventory: {fileID: 4107442475772969259}
+  isLoadoutSlot: 0
+  inventory: {fileID: 0}
   equipment: {fileID: 0}
 --- !u!114 &2226058246453409293
 MonoBehaviour:
@@ -4285,7 +4079,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 82996aa188d2ae240a8b9994f26fb762, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NewAssembly::UnequipDropTarget
-  equipment: {fileID: 4640238218716274213}
+  equipment: {fileID: 0}
 --- !u!114 &4715775723203352457 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2800430605969777866, guid: 78b87ddf3bd21fa4fa1a4fbe2f37f41c, type: 3}
@@ -4422,7 +4216,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc8772618c0a19d409607590d5e4d425, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NewAssembly::GadgetDragSource
-  inventory: {fileID: 4107442475772969259}
+  isLoadoutSlot: 0
+  inventory: {fileID: 0}
   equipment: {fileID: 0}
 --- !u!114 &7403254316683213073
 MonoBehaviour:
@@ -4436,7 +4231,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 82996aa188d2ae240a8b9994f26fb762, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NewAssembly::UnequipDropTarget
-  equipment: {fileID: 4640238218716274213}
+  equipment: {fileID: 0}
 --- !u!114 &5438304507219630773 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2800430605969777866, guid: 78b87ddf3bd21fa4fa1a4fbe2f37f41c, type: 3}
@@ -4603,7 +4398,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eeb50068223b9f0439b7d66bd3098a10, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NewAssembly::EquipDropTarget
-  equipment: {fileID: 4640238218716274213}
+  equipment: {fileID: 0}
 --- !u!114 &6235123080923766733
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4631,8 +4426,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc8772618c0a19d409607590d5e4d425, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NewAssembly::GadgetDragSource
-  inventory: {fileID: 4107442475772969259}
-  equipment: {fileID: 4640238218716274213}
+  isLoadoutSlot: 0
+  inventory: {fileID: 0}
+  equipment: {fileID: 0}
 --- !u!1001 &8943170066643562591
 PrefabInstance:
   m_ObjectHideFlags: 0

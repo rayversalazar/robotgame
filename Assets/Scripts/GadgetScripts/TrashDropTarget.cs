@@ -15,14 +15,46 @@ public class TrashDropTarget : MonoBehaviour, IPointerEnterHandler, IPointerExit
 
     private Sprite normalSprite;
 
-    void Awake()
+    private GadgetInventory Inventory
     {
-        normalSprite = frame.sprite;
+        get
+        {
+            if (inventory == null && MainPlayer.Instance != null)
+            {
+                inventory = MainPlayer.Instance.GetComponentInChildren<GadgetInventory>();
+            }
+            return inventory;
+        }
+    }
+
+    private ScrapWallet Wallet
+    {
+        get
+        {
+            if (wallet == null && MainPlayer.Instance != null)
+            {
+                wallet = MainPlayer.Instance.scrapWallet;
+            }
+            return wallet;
+        }
+    }
+
+    private void Awake()
+    {
+        if (frame == null)
+        {
+            frame = GetComponent<Image>();
+        }
+
+        if (frame != null)
+        {
+            normalSprite = frame.sprite;
+        }
     }
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        if (IsGadgetDrag(eventData) && hoverSprite != null)
+        if (IsGadgetDrag(eventData) && hoverSprite != null && frame != null)
         {
             frame.sprite = hoverSprite;
         }
@@ -30,25 +62,38 @@ public class TrashDropTarget : MonoBehaviour, IPointerEnterHandler, IPointerExit
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        frame.sprite = normalSprite;
+        if (frame != null && normalSprite != null)
+        {
+            frame.sprite = normalSprite;
+        }
     }
 
     public void OnDrop(PointerEventData eventData)
     {
-        frame.sprite = normalSprite;
+        if (frame != null && normalSprite != null)
+        {
+            frame.sprite = normalSprite;
+        }
 
         if (!IsGadgetDrag(eventData)) return;
 
         GadgetDragSource source = eventData.pointerDrag.GetComponent<GadgetDragSource>();
-        int index = source.InventoryIndex;
+        if (source == null || Inventory == null) return;
 
-        GadgetData gadget = inventory.GetAt(index);
+        int index = source.InventoryIndex;
+        if (index < 0) return;
+
+        GadgetData gadget = Inventory.GetAt(index);
         if (gadget == null) return;
 
-        inventory.RemoveAt(index);
+        Inventory.RemoveAt(index);
 
         int refund = Random.Range(minScrap, maxScrap + 1);
-        wallet.Add(refund);
+        if (Wallet != null)
+        {
+            Wallet.Add(refund);
+        }
+
         Debug.Log("Trashed " + gadget.DisplayName + " for " + refund + " scrap.");
 
         // Refresh player equipment sprites and leg height in case the trashed item was equipped
@@ -58,7 +103,7 @@ public class TrashDropTarget : MonoBehaviour, IPointerEnterHandler, IPointerExit
         }
     }
 
-    bool IsGadgetDrag(PointerEventData eventData)
+    private bool IsGadgetDrag(PointerEventData eventData)
     {
         return eventData.pointerDrag != null
             && eventData.pointerDrag.GetComponent<GadgetDragSource>() != null;

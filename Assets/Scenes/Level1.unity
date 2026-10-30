@@ -24774,34 +24774,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 2372822655814438787, guid: e6d391e4810a2794d96d0c64781d2ad3, type: 3}
-      propertyPath: m_Size.x
-      value: 7.462935
-      objectReference: {fileID: 0}
-    - target: {fileID: 2372822655814438787, guid: e6d391e4810a2794d96d0c64781d2ad3, type: 3}
-      propertyPath: m_Size.y
-      value: 6.0794916
-      objectReference: {fileID: 0}
-    - target: {fileID: 2372822655814438787, guid: e6d391e4810a2794d96d0c64781d2ad3, type: 3}
-      propertyPath: m_Offset.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2372822655814438787, guid: e6d391e4810a2794d96d0c64781d2ad3, type: 3}
-      propertyPath: m_Offset.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6732765835957931778, guid: e6d391e4810a2794d96d0c64781d2ad3, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 16.6
-      objectReference: {fileID: 0}
-    - target: {fileID: 6732765835957931778, guid: e6d391e4810a2794d96d0c64781d2ad3, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 9.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 8010174983883121424, guid: e6d391e4810a2794d96d0c64781d2ad3, type: 3}
-      propertyPath: spawnID
-      value: here1
-      objectReference: {fileID: 0}
     - target: {fileID: 8040305529339341044, guid: e6d391e4810a2794d96d0c64781d2ad3, type: 3}
       propertyPath: m_Name
       value: Checkpoint (1)
@@ -26768,7 +26740,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4866446611859697188, guid: b8538f964cf483948950caed2a81d713, type: 3}
       propertyPath: currentSpawnID
-      value: start
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 5649070776519075356, guid: b8538f964cf483948950caed2a81d713, type: 3}
       propertyPath: m_LocalPosition.x

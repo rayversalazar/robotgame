@@ -11,29 +11,53 @@ public class GadgetEquipment : MonoBehaviour
 
     public event System.Action OnChanged;
 
+    // Auto-resolve inventory if left unassigned in the Inspector
+    public GadgetInventory Inventory
+    {
+        get
+        {
+            if (inventory == null)
+            {
+                inventory = GetComponent<GadgetInventory>();
+            }
+            return inventory;
+        }
+    }
+
     void Awake()
     {
-        equippedFrom = new int[loadoutSize];
-        for (int i = 0; i < equippedFrom.Length; i++)
+        if (equippedFrom == null || equippedFrom.Length != loadoutSize)
         {
-            equippedFrom[i] = -1;
+            equippedFrom = new int[loadoutSize];
+            for (int i = 0; i < equippedFrom.Length; i++)
+            {
+                equippedFrom[i] = -1;
+            }
         }
     }
 
     void Start()
     {
-        inventory.OnChanged += ClearMissingGadgets;
+        if (Inventory != null)
+        {
+            Inventory.OnChanged += ClearMissingGadgets;
+        }
     }
 
     void OnDestroy()
     {
-        if (inventory != null) inventory.OnChanged -= ClearMissingGadgets;
+        if (Inventory != null)
+        {
+            Inventory.OnChanged -= ClearMissingGadgets;
+        }
     }
 
     public GadgetData GetGadget(int loadoutIndex)
     {
         if (loadoutIndex < 0 || loadoutIndex >= equippedFrom.Length) return null;
-        return inventory.GetAt(equippedFrom[loadoutIndex]);
+        if (Inventory == null) return null; // Safe guard against null inventory
+
+        return Inventory.GetAt(equippedFrom[loadoutIndex]);
     }
 
     public int GetInventoryIndex(int loadoutIndex)
@@ -69,8 +93,9 @@ public class GadgetEquipment : MonoBehaviour
     public bool TryEquip(int loadoutIndex, int inventoryIndex)
     {
         if (loadoutIndex < 0 || loadoutIndex >= equippedFrom.Length) return false;
+        if (Inventory == null) return false;
 
-        GadgetData gadget = inventory.GetAt(inventoryIndex);
+        GadgetData gadget = Inventory.GetAt(inventoryIndex);
         if (gadget == null) return false;
 
         if (equippedFrom[loadoutIndex] != -1)
@@ -88,7 +113,7 @@ public class GadgetEquipment : MonoBehaviour
         equippedFrom[loadoutIndex] = inventoryIndex;
         Debug.Log("Equipped " + gadget.DisplayName + " in loadout slot " + loadoutIndex);
 
-        NotifyChanged(); // Triggers event + updates player visuals
+        NotifyChanged();
         return true;
     }
 
@@ -100,23 +125,25 @@ public class GadgetEquipment : MonoBehaviour
         equippedFrom[loadoutIndex] = -1;
         Debug.Log("Unequipped loadout slot " + loadoutIndex);
 
-        NotifyChanged(); // Triggers event + updates player visuals
+        NotifyChanged();
     }
 
     void ClearMissingGadgets()
     {
+        if (Inventory == null) return;
+
         bool changed = false;
 
         for (int i = 0; i < equippedFrom.Length; i++)
         {
-            if (equippedFrom[i] != -1 && inventory.GetAt(equippedFrom[i]) == null)
+            if (equippedFrom[i] != -1 && Inventory.GetAt(equippedFrom[i]) == null)
             {
                 equippedFrom[i] = -1;
                 changed = true;
             }
         }
 
-        if (changed) NotifyChanged(); // Triggers event + updates player visuals
+        if (changed) NotifyChanged();
     }
 
     private void NotifyChanged()
@@ -127,7 +154,4 @@ public class GadgetEquipment : MonoBehaviour
             MainPlayer.Instance.UpdateEquipmentVisuals();
         }
     }
-
-    [ContextMenu("Test Unequip Slot 0")]
-    void TestUnequip() { Unequip(0); }
 }

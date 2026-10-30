@@ -4,7 +4,7 @@ using UnityEngine;
 public class Checkpoint : MonoBehaviour
 {
     [Header("Spawn Configuration")]
-    [Tooltip("The SpawnPoint component associated with this checkpoint. If left empty, it will auto-grab from this object or child objects.")]
+    [Tooltip("The SpawnPoint component associated with this checkpoint. If left empty, auto-grabs from this object or children.")]
     [SerializeField] private SpawnPoint spawnPoint;
 
     [Header("Visual Feedback (Optional)")]
@@ -16,7 +16,6 @@ public class Checkpoint : MonoBehaviour
 
     private void Awake()
     {
-        // Auto-find SpawnPoint on this object or its children if not manually linked
         if (spawnPoint == null)
         {
             spawnPoint = GetComponentInChildren<SpawnPoint>();
@@ -32,8 +31,7 @@ public class Checkpoint : MonoBehaviour
     {
         if (isActivated) return;
 
-        // Verify contact is made by the player
-        if (collision.TryGetComponent(out MainPlayer player))
+        if (collision.TryGetComponent(out MainPlayer _))
         {
             ActivateCheckpoint();
         }
@@ -43,19 +41,19 @@ public class Checkpoint : MonoBehaviour
     {
         if (spawnPoint == null || string.IsNullOrEmpty(spawnPoint.spawnID))
         {
-            Debug.LogWarning($"[Checkpoint] Cannot activate on {gameObject.name}: Missing SpawnPoint or spawnID!");
+            Debug.LogWarning($"[Checkpoint] Cannot activate on '{gameObject.name}': Missing SpawnPoint or spawnID!");
             return;
         }
 
         isActivated = true;
 
-        // 1. Update the active spawn location in SpawnManager
+        // 1. Register active spawn point in manager
         if (SpawnManager.Instance != null)
         {
             SpawnManager.Instance.SetActiveSpawnID(spawnPoint.spawnID);
         }
 
-        // 2. Update visual indicators
+        // 2. Update visuals
         if (checkpointRenderer != null)
         {
             if (activeSprite != null)

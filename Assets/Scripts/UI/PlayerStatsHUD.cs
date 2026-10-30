@@ -1,6 +1,6 @@
 using System.Collections;
-using UnityEngine;
 using TMPro;
+using UnityEngine;
 
 public class PlayerStatsHUD : MonoBehaviour
 {
@@ -14,7 +14,7 @@ public class PlayerStatsHUD : MonoBehaviour
     [SerializeField] private TextMeshProUGUI downwardSpeedText;
 
     private Coroutine initCoroutine;
-    private bool isSubscribed;
+    private GadgetEquipment subscribedEquipment;
 
     private void OnEnable()
     {
@@ -30,27 +30,30 @@ public class PlayerStatsHUD : MonoBehaviour
 
     private IEnumerator WaitForPlayerAndSubscribe()
     {
-        // Wait frame-by-frame until MainPlayer and GadgetEquipment are both instanced
+        // Wait frame-by-frame until MainPlayer and its GadgetEquipment component are instanced
         while (MainPlayer.Instance == null || MainPlayer.Instance.gadgetEquipment == null)
         {
             yield return null;
         }
 
-        Unsubscribe(); // Prevents duplicate event listeners
+        Unsubscribe(); // Prevent duplicate listeners before subscribing
 
-        MainPlayer.Instance.gadgetEquipment.OnChanged += UpdateHUD;
-        isSubscribed = true;
+        subscribedEquipment = MainPlayer.Instance.gadgetEquipment;
+        if (subscribedEquipment != null)
+        {
+            subscribedEquipment.OnChanged += UpdateHUD;
+        }
 
         UpdateHUD();
     }
 
     private void Unsubscribe()
     {
-        if (isSubscribed && MainPlayer.Instance != null && MainPlayer.Instance.gadgetEquipment != null)
+        if (subscribedEquipment != null)
         {
-            MainPlayer.Instance.gadgetEquipment.OnChanged -= UpdateHUD;
+            subscribedEquipment.OnChanged -= UpdateHUD;
+            subscribedEquipment = null;
         }
-        isSubscribed = false;
     }
 
     public void UpdateHUD()

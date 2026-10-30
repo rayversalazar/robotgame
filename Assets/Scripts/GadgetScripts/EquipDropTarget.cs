@@ -7,7 +7,19 @@ public class EquipDropTarget : MonoBehaviour, IDropHandler
 
     private GadgetSlotUI slotUI;
 
-    void Awake()
+    private GadgetEquipment Equipment
+    {
+        get
+        {
+            if (equipment == null && MainPlayer.Instance != null)
+            {
+                equipment = MainPlayer.Instance.gadgetEquipment;
+            }
+            return equipment;
+        }
+    }
+
+    private void Awake()
     {
         slotUI = GetComponent<GadgetSlotUI>();
     }
@@ -16,9 +28,11 @@ public class EquipDropTarget : MonoBehaviour, IDropHandler
     {
         if (eventData.pointerDrag == null) return;
 
+        if (Equipment == null) return;
+
         GadgetDragSource source = eventData.pointerDrag.GetComponent<GadgetDragSource>();
         if (source == null) return;
 
-        equipment.TryEquip(slotUI.Index, source.InventoryIndex);
+        Equipment.TryEquip(slotUI.Index, source.InventoryIndex);
     }
 }

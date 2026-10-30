@@ -91,6 +91,55 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1 &1407762303817565105
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2728334484236818333}
+  - component: {fileID: 5274109142552973838}
+  m_Layer: 7
+  m_Name: part_head
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2728334484236818333
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1407762303817565105}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8823806104089957698}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5274109142552973838
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1407762303817565105}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ec86512710bcb04fbe7bf57d9241e9c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BodyPart
+  partName: Head
+  maxHealth: 6
+  currentHealth: 3
+  scrapCostPerRepair: 2
+  healthRestoredPerRepair: 3
 --- !u!1 &1466173185720478458
 GameObject:
   m_ObjectHideFlags: 0
@@ -182,6 +231,55 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 0
   m_SpriteSortPoint: 0
+--- !u!1 &2229922492014601293
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6876664905289967949}
+  - component: {fileID: 1981340659274379450}
+  m_Layer: 7
+  m_Name: part_chest
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6876664905289967949
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2229922492014601293}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8823806104089957698}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1981340659274379450
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2229922492014601293}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ec86512710bcb04fbe7bf57d9241e9c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BodyPart
+  partName: Chest
+  maxHealth: 10
+  currentHealth: 0
+  scrapCostPerRepair: 5
+  healthRestoredPerRepair: 2
 --- !u!1 &3435947250251127756
 GameObject:
   m_ObjectHideFlags: 0
@@ -290,6 +388,9 @@ GameObject:
   - component: {fileID: 2387520712903141342}
   - component: {fileID: 65570093534383256}
   - component: {fileID: 3150722957082048651}
+  - component: {fileID: 7266251480223304199}
+  - component: {fileID: 3668909444081680324}
+  - component: {fileID: 890809129351263312}
   m_Layer: 7
   m_Name: Player
   m_TagString: Player
@@ -312,6 +413,9 @@ Transform:
   m_Children:
   - {fileID: 4517049233532772454}
   - {fileID: 8084311261683587881}
+  - {fileID: 2728334484236818333}
+  - {fileID: 6876664905289967949}
+  - {fileID: 144364937452441727}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!61 &7706312894815224870
@@ -400,11 +504,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainPlayer
   stateMachine: {fileID: 0}
-  scrapWallet: {fileID: 0}
-  gadgetEquipment: {fileID: 0}
-  headPart: {fileID: 0}
-  chestPart: {fileID: 0}
-  armPart: {fileID: 0}
+  scrapWallet: {fileID: 890809129351263312}
+  gadgetEquipment: {fileID: 7266251480223304199}
+  gadgetInventory: {fileID: 3668909444081680324}
+  headPart: {fileID: 5274109142552973838}
+  chestPart: {fileID: 1981340659274379450}
+  armPart: {fileID: 134551720659167950}
   torsoVisual: {fileID: 1371850056172735261}
   headVisual: {fileID: 3435947250251127756}
   spikesVisual: {fileID: 7807251552269218567}
@@ -454,7 +559,7 @@ MonoBehaviour:
   playerCollider: {fileID: 0}
   leglessColliderSize: {x: 1.22, y: 3.35}
   leglessColliderOffset: {x: 0, y: -0.08}
-  leglessGroundSensorCastDistance: 1.639
+  leglessGroundSensorCastDistance: 1.6388
   tallColliderSize: {x: 1.22, y: 4.26}
   tallColliderOffset: {x: 0, y: -0.5355}
   tallGroundSensorCastDistance: 2.55
@@ -464,11 +569,11 @@ MonoBehaviour:
   damageToEnemyLayer: 10
   weightPenaltyFactor: 0.05
   _baseMovementSpeed: 15
-  momentumDeceleration: 12
+  momentumDeceleration: 7.8
   isFacingRight: 1
   faceDirection: 1
   visualsTransform: {fileID: 8084311261683587881}
-  _baseJumpForce: 35
+  _baseJumpForce: 45
   _weakJumpForce: 30
   jumpFallDampening: 0.45
   setCoyoteJump: 0.25
@@ -480,20 +585,20 @@ MonoBehaviour:
   _baseKnockbackForceY: 6
   setKnockbackDuration: 0.3
   currentKnockbackDuration: 0
-  groundSensorSize: {x: 1.13, y: 0.25}
-  groundSensorCastDistance: 1.615
+  groundSensorSize: {x: 1.22, y: 0.25}
+  groundSensorCastDistance: 1.62
   groundBoxWidthPercentage: 0.85
   groundLayer:
     serializedVersion: 2
-    m_Bits: 64
+    m_Bits: 65600
   enemyBoxLayer:
     serializedVersion: 2
     m_Bits: 32768
   slipperyLayer:
     serializedVersion: 2
     m_Bits: 65536
-  slipperySpeedMultiplier: 1.4
-  slipperyAcceleration: 12
+  slipperySpeedMultiplier: 1.6
+  slipperyAcceleration: 15
   slipperyDeceleration: 2.5
   wallSensorOrigin: {x: 0, y: 0.45}
   wallSensorCastDistance: 1.14
@@ -573,6 +678,47 @@ MonoBehaviour:
   flashDuration: 0.1
   entityBody: {fileID: 0}
   currentFacingDirection: 1
+--- !u!114 &7266251480223304199
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5688674770785587421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 367bc60d99ffd09429ec331eec8a0c1e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GadgetEquipment
+  inventory: {fileID: 3668909444081680324}
+  loadoutSize: 3
+--- !u!114 &3668909444081680324
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5688674770785587421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42c22fff169ee2147a45a10ed351c3f6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GadgetInventory
+  capacity: 3
+  testGadgets: []
+--- !u!114 &890809129351263312
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5688674770785587421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 402eff531c482294abc127729c891c5c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ScrapWallet
+  startingScrap: 10
 --- !u!1 &5707135373149190544
 GameObject:
   m_ObjectHideFlags: 0
@@ -704,6 +850,55 @@ Transform:
   - {fileID: 1237702967943831852}
   m_Father: {fileID: 8823806104089957698}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &6251877706180002930
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 144364937452441727}
+  - component: {fileID: 134551720659167950}
+  m_Layer: 7
+  m_Name: part_arms
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &144364937452441727
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6251877706180002930}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8823806104089957698}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &134551720659167950
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6251877706180002930}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ec86512710bcb04fbe7bf57d9241e9c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BodyPart
+  partName: Arm
+  maxHealth: 8
+  currentHealth: 0
+  scrapCostPerRepair: 4
+  healthRestoredPerRepair: 2
 --- !u!1 &7807251552269218567
 GameObject:
   m_ObjectHideFlags: 0

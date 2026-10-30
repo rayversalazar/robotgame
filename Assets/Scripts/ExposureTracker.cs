@@ -10,17 +10,62 @@ public class ExposureTracker : MonoBehaviour
 
     private void Start()
     {
-        foreach (BodyPart part in parts)
-            part.OnHealthChanged += HandleHealthChanged;
+        // Auto-fetch body parts from MainPlayer if array is empty or contains missing references
+        if (NeedsFetch())
+        {
+            FetchFromPlayer();
+        }
+
+        if (parts != null)
+        {
+            foreach (BodyPart part in parts)
+            {
+                if (part != null)
+                {
+                    part.OnHealthChanged += HandleHealthChanged;
+                }
+            }
+        }
 
         Recalculate();
     }
 
+    private bool NeedsFetch()
+    {
+        if (parts == null || parts.Length == 0) return true;
+
+        foreach (BodyPart part in parts)
+        {
+            if (part == null) return true;
+        }
+
+        return false;
+    }
+
+    private void FetchFromPlayer()
+    {
+        if (MainPlayer.Instance == null) return;
+
+        parts = new BodyPart[]
+        {
+            MainPlayer.Instance.headPart,
+            MainPlayer.Instance.chestPart,
+            MainPlayer.Instance.armPart
+        };
+    }
+
     private void OnDestroy()
     {
-        foreach (BodyPart part in parts)
-            if (part != null)
-                part.OnHealthChanged -= HandleHealthChanged;
+        if (parts != null)
+        {
+            foreach (BodyPart part in parts)
+            {
+                if (part != null)
+                {
+                    part.OnHealthChanged -= HandleHealthChanged;
+                }
+            }
+        }
     }
 
     private void HandleHealthChanged(BodyPart changed)
@@ -30,11 +75,13 @@ public class ExposureTracker : MonoBehaviour
 
     private void Recalculate()
     {
+        if (parts == null) return;
+
         bool anyDestroyed = false;
 
         foreach (BodyPart part in parts)
         {
-            if (part.currentHealth <= 0)
+            if (part != null && part.currentHealth <= 0)
             {
                 anyDestroyed = true;
                 break;

@@ -16,6 +16,7 @@ public class MainPlayer : MonoBehaviour
     [Header("UI System References")]
     public ScrapWallet scrapWallet;
     public GadgetEquipment gadgetEquipment;
+    public GadgetInventory gadgetInventory;
     public BodyPart headPart;
     public BodyPart chestPart;
     public BodyPart armPart;
