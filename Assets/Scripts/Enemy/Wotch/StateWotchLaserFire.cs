@@ -16,7 +16,8 @@ public class StateWotchLaserFire : BaseStateEnemy
 
         timer = wotch.shootDuration;
 
-        // 1. Fire single-tick damage along locked beam line immediately on state entry
+        // 1. Start a new shot (each target can only be hit once per shot) and damage along the locked beam immediately
+        wotch.BeginLaserShot();
         wotch.DealLaserDamage(wotch.lockedLaserDirection);
 
         // 2. Render thick laser visual
@@ -28,6 +29,9 @@ public class StateWotchLaserFire : BaseStateEnemy
         if (wotch == null) return;
 
         timer -= Time.deltaTime;
+
+        // Beam stays damaging for its whole duration (once per target per shot, see BeginLaserShot)
+        wotch.DealLaserDamage(wotch.lockedLaserDirection);
 
         // Keep rendering thick beam during blast duration
         wotch.RenderLaserVisual(wotch.lockedLaserDirection, isThickBeam: true);
@@ -45,7 +49,9 @@ public class StateWotchLaserFire : BaseStateEnemy
             {
                 wotch.DisableLaser();
                 wotch.currentShotCount = 0;
-                enemyStateMachine.ChangeState(wotch.PatrolState);
+
+                // Keep chasing while the player is inside max pursuit distance; only stand down once they are out of it
+                enemyStateMachine.ChangeState(wotch.IsPlayerBeyondPursuitDistance() ? (BaseStateEnemy)wotch.PatrolState : wotch.DescendState);
             }
         }
     }

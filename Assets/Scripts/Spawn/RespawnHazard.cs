@@ -21,6 +21,7 @@ public class RespawnHazard : MonoBehaviour
             if (playerReceiver.currentHP > 0 && MainPlayer.Instance != null && SpawnManager.Instance != null)
             {
                 Vector2 targetPosition = SpawnManager.Instance.GetSpawnPosition(customRespawnID);
+                MainPlayer.Instance.RespawnWithCameraSequence(targetPosition);
                 MainPlayer.Instance.RespawnAt(targetPosition);
             }
         }

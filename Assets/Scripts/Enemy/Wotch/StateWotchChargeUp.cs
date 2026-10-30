@@ -4,6 +4,8 @@ public class StateWotchChargeUp : BaseStateEnemy
 {
     private WotchEnemy wotch;
     private float timer;
+    private float noLosTimer;
+    private const float LosLostGrace = 0.25f; // line of sight must stay blocked this long before the charge is cancelled
 
     public StateWotchChargeUp(WotchEnemy enemy, EnemyStateMachine enemyStateMachine) : base(enemy, enemyStateMachine)
     {
@@ -13,6 +15,7 @@ public class StateWotchChargeUp : BaseStateEnemy
     public override void EnterState()
     {
         timer = wotch != null ? wotch.windUpDuration : 1.5f;
+        noLosTimer = 0f;
     }
 
     public override void StateUpdate()
@@ -35,18 +38,34 @@ public class StateWotchChargeUp : BaseStateEnemy
             // Ground Cancel Rule: Check if line-of-sight to player is blocked by ground terrain
             if (!wotch.HasLineOfSightToPlayer(out Vector2 currentDir))
             {
+                // Grace period so one flickering raycast (grazing a ledge edge) doesn't cancel the charge
+                noLosTimer += Time.deltaTime;
+                if (noLosTimer >= LosLostGrace)
+                {
+                    Debug.Log("ChargeUp cancelled: no line of sight");
+                    wotch.DisableLaser();
+                    wotch.targetHoverPosition = wotch.GetHoverPosition();
+                    enemyStateMachine.ChangeState(wotch.DescendState);
+                    return;
+                }
+            }
+            else
+            {
+                noLosTimer = 0f;
+            }
+
+            // Player ran out of firing range: stop charging and chase again
+            if (wotch.IsPlayerBeyondFireDistance())
+            {
+                Debug.Log("ChargeUp cancelled: player beyond fire distance");
                 wotch.DisableLaser();
-                wotch.targetHoverPosition = wotch.GetHoverPosition();
                 enemyStateMachine.ChangeState(wotch.DescendState);
                 return;
             }
 
             // Continuously update tracking direction and facing orientation
             wotch.lockedLaserDirection = currentDir;
-            if (wotch.physics != null && Mathf.Abs(currentDir.x) > 0.5f) // Increased deadzone threshold
-            {
-                wotch.physics.direction = Mathf.Sign(currentDir.x);
-            }
+            wotch.FacePlayer();
         }
         // 3. AIM LOCK PHASE (0.3s before firing):
         // wotch.lockedLaserDirection is frozen in place! Thin laser stays locked at this fixed angle as a telegraph.

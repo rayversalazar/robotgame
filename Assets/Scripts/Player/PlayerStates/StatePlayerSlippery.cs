@@ -7,6 +7,7 @@ public class StatePlayerSlippery : BaseStatePlayer
     public override void EnterState()
     {
         player.anim.Play(player.walkAnim);
+        player.physics.SetAdditionalJump();
     }
 
     public override void StateUpdate()

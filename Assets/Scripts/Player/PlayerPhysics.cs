@@ -1,146 +1,186 @@
 using UnityEngine;
 
+[RequireComponent(typeof(Rigidbody2D))]
+[RequireComponent(typeof(BoxCollider2D))]
 public class PlayerPhysics : MonoBehaviour
 {
-    [Header("Main Component")]
+    #region Components & Dependencies
+    [Header("Main Components")]
     public Rigidbody2D rb { get; private set; }
-    [SerializeField] PlayerControl control;
-    [SerializeField] MainPlayer player;
+    [SerializeField] private PlayerControl control;
+    [SerializeField] private MainPlayer player;
     [SerializeField] private BoxCollider2D playerCollider;
+    #endregion
 
-    [Header("Legless vs Tall Physics Settings")]
+    #region Collider & Leg Height Settings
+    [Header("Legless Physics Settings")]
     [SerializeField] private Vector2 leglessColliderSize = new Vector2(0.8f, 1.2f);
     [SerializeField] private Vector2 leglessColliderOffset = new Vector2(0f, 0f);
     [SerializeField] private float leglessGroundSensorCastDistance = 0.65f;
 
+    [Header("Tall Physics Settings")]
     [SerializeField] private Vector2 tallColliderSize = new Vector2(0.8f, 1.8f);
     [SerializeField] private Vector2 tallColliderOffset = new Vector2(0f, -0.3f);
     [SerializeField] private float tallGroundSensorCastDistance = 0.95f;
+    #endregion
 
-    [Header("Gravity, and Layer")]
-    [SerializeField] float defaultGravity;
-    [SerializeField] int playerLayer;
-    [SerializeField] int playerImmuneLayer;
+    #region Gravity & Layer Settings
+    [Header("Gravity & Layers")]
+    [SerializeField] private float defaultGravity;
+    [SerializeField] private int playerLayer;
+    [SerializeField] private int playerImmuneLayer;
     public int damageToEnemyLayer;
+    #endregion
 
-    [Header("Weigh and Penalty Factor")]
-    [SerializeField] float weightPenaltyFactor;
-    float TotalEntityWeight => player.damageReceiver.entityWeight + player.TotalItemWeight;
+    #region Weight & Stat Multipliers
+    [Header("Weight & Penalty Settings")]
+    [SerializeField] private float weightPenaltyFactor = 0.02f;
 
-    float Weight => 1f + (TotalEntityWeight * weightPenaltyFactor);
-    float EnemyWeight => 1f + (player.enemyWeight * weightPenaltyFactor);
+    private float TotalEntityWeight => (player != null && player.damageReceiver != null ? player.damageReceiver.entityWeight : 10f)
+                                      + (player != null ? player.TotalItemWeight : 0f);
 
-    [Header("Walk")]
-    [SerializeField] float _baseMovementSpeed;
-    float MovementSpeed => (_baseMovementSpeed * player.TotalHorizontalSpeedMult) / Weight;
+    public float Weight => 1f + (TotalEntityWeight * weightPenaltyFactor);
+    private float EnemyWeight => 1f + ((player != null ? player.enemyWeight : 0f) * weightPenaltyFactor);
+    #endregion
+
+    #region Movement Parameters
+    [Header("Walk & Horizontal Speed")]
+    [SerializeField] private float _baseMovementSpeed = 8f;
+    private float MovementSpeed => (_baseMovementSpeed * (player != null ? player.TotalHorizontalSpeedMult : 1f)) / Weight;
+
     [Header("Momentum Settings")]
     [SerializeField] private float momentumDeceleration = 12f;
 
-    [Header("Jump")]
-    [SerializeField] float _baseJumpForce;
-    [SerializeField] float _weakJumpForce;
-    float JumpForce => ((player.CanJump ? _baseJumpForce : _weakJumpForce) * player.TotalUpwardSpeedMult) / Weight;
-    [SerializeField] float jumpFallDampening;
-    [SerializeField] float setCoyoteJump;
+    [Header("Direction & Visuals")]
+    [SerializeField] private bool isFacingRight = true;
+    public float faceDirection = 1f;
+    [SerializeField] private Transform visualsTransform;
+    #endregion
+
+    #region Jump Parameters
+    [Header("Jump Settings")]
+    [SerializeField] private float _baseJumpForce = 14f;
+    [SerializeField] private float _weakJumpForce = 10f;
+    private float JumpForce => (((player != null && player.CanJump) ? _baseJumpForce : _weakJumpForce)
+                                * (player != null ? player.TotalUpwardSpeedMult : 1f)) / Weight;
+
+    [SerializeField] private float jumpFallDampening = 0.5f;
+    [SerializeField] private float setCoyoteJump = 0.15f;
     public float currentCoyoteJump;
     public bool hasJumped;
-    [SerializeField] int setAdditionalJump;
+
+    [SerializeField] private int setAdditionalJump = 0;
     public int currentAdditionalJump;
+    #endregion
 
-    [Header("Knockback")]
-    [SerializeField] float _baseKnockbackForceX;
-    [SerializeField] float _baseKnockbackForceY;
-    [SerializeField] float setKnockbackDuration;
+    #region Combat & Knockback
+    [Header("Knockback Settings")]
+    [SerializeField] private float _baseKnockbackForceX = 10f;
+    [SerializeField] private float _baseKnockbackForceY = 8f;
+    [SerializeField] private float setKnockbackDuration = 0.25f;
     public float currentKnockbackDuration;
-    float KnockbackForceX => (_baseKnockbackForceX * EnemyWeight) / Weight;
-    float KnockbackForceY => (_baseKnockbackForceY * EnemyWeight) / Weight;
 
-    [Header("Ground Detection")]
-    [SerializeField] Vector2 groundSensorSize;
-    [SerializeField] float groundSensorCastDistance;
-    [SerializeField] LayerMask groundLayer;
-    [SerializeField] LayerMask enemyBoxLayer;
+    private float KnockbackForceX => (_baseKnockbackForceX * EnemyWeight) / Weight;
+    private float KnockbackForceY => (_baseKnockbackForceY * EnemyWeight) / Weight;
+    #endregion
 
-    [Header("Dash")]
-    [SerializeField] float _baseDashforce;
-    float DashForce => (_baseDashforce * player.TotalHorizontalSpeedMult) / Weight;
-    [SerializeField] float setDashDuration;
-    public float currentDashDuration;
-    [SerializeField] float setDashCooldown;
-    public float currentDashCooldown;
+    #region Sensors & Ground Detection
+    [Header("Ground Sensor")]
+    [SerializeField] private Vector2 groundSensorSize = new Vector2(0.7f, 0.1f);
+    [SerializeField] private float groundSensorCastDistance = 0.08f;
+    [Range(0.5f, 0.95f)]
+    [SerializeField] private float groundBoxWidthPercentage = 0.85f;
+    [SerializeField] private LayerMask groundLayer;
+    [SerializeField] private LayerMask enemyBoxLayer;
 
-    [Header("Wall Climb and Wall Jump")]
-    [SerializeField] Vector2 wallSensorOrigin;
-    [SerializeField] float wallSensorCastDistance;
-    [SerializeField] LayerMask wallLayer;
-    [SerializeField] Vector2 _baseWallJumpForce;
-    Vector2 WallJumpForce => new Vector2(
-        (_baseWallJumpForce.x * player.TotalHorizontalSpeedMult) / Weight,
-        (_baseWallJumpForce.y * player.TotalUpwardSpeedMult) / Weight
+    [Header("Slippery Sensor Settings")]
+    [SerializeField] private LayerMask slipperyLayer;
+    [SerializeField] private float slipperySpeedMultiplier = 1.4f;
+    [SerializeField] private float slipperyAcceleration = 12f;
+    [SerializeField] private float slipperyDeceleration = 2.5f;
+
+    [Header("Wall Sensor & Wall Jump")]
+    [SerializeField] private Vector2 wallSensorOrigin;
+    [SerializeField] private float wallSensorCastDistance = 0.5f;
+    [SerializeField] private LayerMask wallLayer;
+    [SerializeField] private Vector2 _baseWallJumpForce = new Vector2(10f, 12f);
+    private Vector2 WallJumpForce => new Vector2(
+        (_baseWallJumpForce.x * (player != null ? player.TotalHorizontalSpeedMult : 1f)) / Weight,
+        (_baseWallJumpForce.y * (player != null ? player.TotalUpwardSpeedMult : 1f)) / Weight
     );
-    [SerializeField] float setWallJumpDuration;
+    [SerializeField] private float setWallJumpDuration = 0.2f;
     public float currentWallJumpDuration;
-    [SerializeField] int maxUnequippedWallClimbs = 2;
+    [SerializeField] private int maxUnequippedWallClimbs = 2;
     public int currentWallClimbs;
 
-    public bool CanExecuteWallClimb => player.CanWallClimb || currentWallClimbs < maxUnequippedWallClimbs;
+    public bool CanExecuteWallClimb => (player != null && player.CanWallClimb) || currentWallClimbs < maxUnequippedWallClimbs;
+    #endregion
 
-    [Header("Hover")]
-    [SerializeField] float _baseHoverXSpeed;
-    float HoverXSpeed => (_baseHoverXSpeed * player.TotalHorizontalSpeedMult) / Weight;
-    [SerializeField] float _baseHoverYDampening;
-    float HoverYDampening => _baseHoverYDampening / Weight;
+    #region Abilities & Hitboxes
+    [Header("Dash Settings")]
+    [SerializeField] private float _baseDashforce = 18f;
+    private float DashForce => (_baseDashforce * (player != null ? player.TotalHorizontalSpeedMult : 1f)) / Weight;
+    [SerializeField] private float setDashDuration = 0.2f;
+    public float currentDashDuration;
+    [SerializeField] private float setDashCooldown = 0.5f;
+    public float currentDashCooldown;
 
-    [Header("Direction")]
-    [SerializeField] bool isFacingRight;
-    public float faceDirection;
+    [Header("Hover Settings")]
+    [SerializeField] private float _baseHoverXSpeed = 6f;
+    private float HoverXSpeed => (_baseHoverXSpeed * (player != null ? player.TotalHorizontalSpeedMult : 1f)) / Weight;
+    [SerializeField] private float _baseHoverYDampening = 0.85f;
+    private float HoverYDampening => _baseHoverYDampening / Weight;
+
     [Header("Hitboxes")]
     [SerializeField] private GameObject dashHitbox;
+    #endregion
 
+    #region Unity Lifecycle
     private void Awake()
     {
-        control = GetComponent<PlayerControl>();
         rb = GetComponent<Rigidbody2D>();
+        control = GetComponent<PlayerControl>();
         player = GetComponent<MainPlayer>();
         if (playerCollider == null) playerCollider = GetComponent<BoxCollider2D>();
+
         SetLegHeightMode(false);
     }
 
     private void Start()
     {
-        defaultGravity = rb.gravityScale;
+        if (rb != null) defaultGravity = rb.gravityScale;
         SetAdditionalJump();
     }
 
     private void Update()
     {
-        if (currentCoyoteJump > 0) currentCoyoteJump -= Time.deltaTime;
-        if (currentKnockbackDuration > 0) currentKnockbackDuration -= Time.deltaTime;
-        if (currentDashDuration > 0) currentDashDuration -= Time.deltaTime;
-        if (currentDashCooldown > 0) currentDashCooldown -= Time.deltaTime;
-        if (currentWallJumpDuration > 0) currentWallJumpDuration -= Time.deltaTime;
+        TickTimers();
 
-        if (player.damageReceiver != null)
+        if (player != null && player.damageReceiver != null)
         {
             player.damageReceiver.currentFacingDirection = faceDirection;
         }
 
         ApplyDownwardGravity();
     }
+    #endregion
+
+    #region Physics Logic & Movement
+    private void TickTimers()
+    {
+        if (currentCoyoteJump > 0f) currentCoyoteJump -= Time.deltaTime;
+        if (currentKnockbackDuration > 0f) currentKnockbackDuration -= Time.deltaTime;
+        if (currentDashDuration > 0f) currentDashDuration -= Time.deltaTime;
+        if (currentDashCooldown > 0f) currentDashCooldown -= Time.deltaTime;
+        if (currentWallJumpDuration > 0f) currentWallJumpDuration -= Time.deltaTime;
+    }
 
     private void ApplyDownwardGravity()
     {
-        // Scale gravity scale when falling downward so Downward Speed Mult speeds up falls
-        if (rb.gravityScale > 0)
+        if (rb != null && rb.gravityScale > 0)
         {
-            if (rb.linearVelocityY < -0.1f)
-            {
-                rb.gravityScale = defaultGravity * player.TotalDownwardSpeedMult;
-            }
-            else
-            {
-                rb.gravityScale = defaultGravity;
-            }
+            float speedMult = player != null ? player.TotalDownwardSpeedMult : 1f;
+            rb.gravityScale = (rb.linearVelocityY < -0.1f) ? defaultGravity * speedMult : defaultGravity;
         }
     }
 
@@ -169,23 +209,109 @@ public class PlayerPhysics : MonoBehaviour
 
     public void Walk()
     {
+        if (control == null || rb == null) return;
+
         float targetSpeed = MovementSpeed * control.horizontalInput;
 
         // If carrying excess horizontal momentum (from slippery ground, dashes, or boosts)
         if (Mathf.Abs(rb.linearVelocityX) > MovementSpeed)
         {
-            // Gradually decay velocity towards normal target speed instead of snapping instantly
             rb.linearVelocityX = Mathf.MoveTowards(rb.linearVelocityX, targetSpeed, momentumDeceleration * Time.fixedDeltaTime);
         }
         else
         {
-            // Standard responsive ground/air control when within normal speed limits
             rb.linearVelocityX = targetSpeed;
         }
 
         FacingDirection();
     }
 
+    public void SlipperyWalk()
+    {
+        if (control == null || rb == null) return;
+
+        float targetSpeed = control.horizontalInput * (MovementSpeed * slipperySpeedMultiplier);
+        float rate = (control.horizontalInput != 0) ? slipperyAcceleration : slipperyDeceleration;
+        rb.linearVelocityX = Mathf.MoveTowards(rb.linearVelocityX, targetSpeed, rate * Time.fixedDeltaTime);
+
+        FacingDirection();
+    }
+
+    // Inside PlayerPhysics.cs
+
+    public void Jump()
+    {
+        if (rb == null) return;
+
+        // If jumping while in mid-air, consume one additional jump charge
+        if (!OnGround())
+        {
+            if (currentAdditionalJump > 0)
+            {
+                currentAdditionalJump--;
+            }
+        }
+
+        rb.linearVelocityY = JumpForce;
+        hasJumped = true;
+    }
+
+    public void JumpCutOff()
+    {
+        if (rb == null) return;
+        rb.linearVelocityY *= jumpFallDampening;
+    }
+
+    public void WallJump()
+    {
+        if (rb == null) return;
+        rb.linearVelocity = new Vector2(WallJumpForce.x * faceDirection * -1f, WallJumpForce.y);
+
+        if (player != null && !player.CanWallClimb)
+        {
+            currentWallClimbs++;
+        }
+    }
+
+    public void Knockback()
+    {
+        if (rb == null || player == null) return;
+        ResetMomentum();
+        rb.linearVelocity = new Vector2(KnockbackForceX * player.enemyPositionXFromPlayer, KnockbackForceY);
+    }
+
+    public void Dash()
+    {
+        if (rb == null) return;
+        PausePlayerGravity();
+        SetPlayerImmune();
+        if (dashHitbox != null) dashHitbox.SetActive(true);
+        rb.linearVelocityX = faceDirection * DashForce;
+    }
+
+    public void SlowDownDash()
+    {
+        if (rb == null) return;
+        rb.linearVelocityX /= 2f;
+    }
+
+    public void DownDash()
+    {
+        if (rb == null) return;
+        ResetMomentum();
+        SetPlayerImmune();
+        if (dashHitbox != null) dashHitbox.SetActive(true);
+        rb.linearVelocity = new Vector2(rb.linearVelocityX, -DashForce);
+    }
+
+    public void Hover()
+    {
+        if (rb == null || control == null) return;
+        rb.linearVelocity = new Vector2(HoverXSpeed * control.horizontalInput, rb.linearVelocityY * HoverYDampening);
+    }
+    #endregion
+
+    #region Ground, Wall & Environment Detection
     public bool OnGround()
     {
         RaycastHit2D hit = GroundSensor();
@@ -199,74 +325,58 @@ public class PlayerPhysics : MonoBehaviour
         return isGrounded;
     }
 
-    RaycastHit2D GroundSensor()
+    private RaycastHit2D GroundSensor()
     {
-        return Physics2D.BoxCast(transform.position, groundSensorSize, 0f, Vector2.down, groundSensorCastDistance, groundLayer | enemyBoxLayer);
+        Vector2 origin;
+        Vector2 boxSize;
+
+        if (playerCollider != null)
+        {
+            Bounds bounds = playerCollider.bounds;
+            origin = new Vector2(bounds.center.x, bounds.min.y);
+            boxSize = new Vector2(bounds.size.x * groundBoxWidthPercentage, groundSensorSize.y);
+        }
+        else
+        {
+            origin = transform.position;
+            boxSize = groundSensorSize;
+        }
+
+        return Physics2D.BoxCast(origin, boxSize, 0f, Vector2.down, groundSensorCastDistance, groundLayer | enemyBoxLayer);
+    }
+
+    public bool IsOnSlipperyGround()
+    {
+        Vector2 origin;
+        Vector2 boxSize;
+
+        if (playerCollider != null)
+        {
+            Bounds bounds = playerCollider.bounds;
+            origin = new Vector2(bounds.center.x, bounds.min.y);
+            boxSize = new Vector2(bounds.size.x * groundBoxWidthPercentage, groundSensorSize.y);
+        }
+        else
+        {
+            origin = transform.position;
+            boxSize = groundSensorSize;
+        }
+
+        RaycastHit2D hit = Physics2D.BoxCast(origin, boxSize, 0f, Vector2.down, groundSensorCastDistance, slipperyLayer);
+        return hit.collider != null;
     }
 
     public bool WallSensor()
     {
-        RaycastHit2D hit = Physics2D.Raycast((Vector2)transform.position + wallSensorOrigin, Vector2.right * faceDirection, wallSensorCastDistance, wallLayer);
+        Vector2 startPos = (Vector2)transform.position + wallSensorOrigin;
+        RaycastHit2D hit = Physics2D.Raycast(startPos, Vector2.right * faceDirection, wallSensorCastDistance, wallLayer);
         return hit.collider != null;
     }
+    #endregion
 
-    public void Jump()
-    {
-        rb.linearVelocityY = JumpForce;
-        hasJumped = true;
-    }
-
-    public void JumpCutOff()
-    {
-        rb.linearVelocityY *= jumpFallDampening;
-    }
-
-    public void WallJump()
-    {
-        rb.linearVelocity = new Vector2(WallJumpForce.x * faceDirection * -1, WallJumpForce.y);
-
-        if (!player.CanWallClimb)
-        {
-            currentWallClimbs++;
-        }
-    }
-
-    public void Knockback()
-    {
-        ResetMomentum();
-        rb.linearVelocity = new Vector2(KnockbackForceX * player.enemyPositionXFromPlayer, KnockbackForceY);
-    }
-
-    public void SetKnockbackDurationTimer()
-    {
-        currentKnockbackDuration = setKnockbackDuration;
-    }
-
-    public void Dash()
-    {
-        PausePlayerGravity();
-        SetPlayerImmune();
-        if (dashHitbox != null) dashHitbox.SetActive(true);
-        rb.linearVelocityX = faceDirection * DashForce;
-    }
-
-    public void SlowDownDash()
-    {
-        rb.linearVelocityX /= 2f;
-    }
-
-    public void DownDash()
-    {
-        ResetMomentum();
-        SetPlayerImmune();
-        if (dashHitbox != null) dashHitbox.SetActive(true);
-        rb.linearVelocity = new Vector2(rb.linearVelocityX, -DashForce);
-    }
-
-    public void SetDashDurationTimer()
-    {
-        currentDashDuration = setDashDuration;
-    }
+    #region Timers & State Helpers
+    public void SetKnockbackDurationTimer() => currentKnockbackDuration = setKnockbackDuration;
+    public void SetDashDurationTimer() => currentDashDuration = setDashDuration;
 
     public void SetDashCooldownTimer()
     {
@@ -278,59 +388,41 @@ public class PlayerPhysics : MonoBehaviour
 
     public void PausePlayerGravity()
     {
-        rb.gravityScale = 0;
-    }
-
-    public void SetPlayerImmune()
-    {
-        gameObject.layer = playerImmuneLayer;
-    }
-
-    public void SetPlayerLayer()
-    {
-        gameObject.layer = playerLayer;
-    }
-
-    private void SetDamageToEnemyLayer()
-    {
-        gameObject.layer = damageToEnemyLayer;
+        if (rb != null) rb.gravityScale = 0f;
     }
 
     public void DefaultPlayerGravity()
     {
-        rb.gravityScale = defaultGravity;
+        if (rb != null) rb.gravityScale = defaultGravity;
     }
+
+    public void SetPlayerImmune() => gameObject.layer = playerImmuneLayer;
+    public void SetPlayerLayer() => gameObject.layer = playerLayer;
+    private void SetDamageToEnemyLayer() => gameObject.layer = damageToEnemyLayer;
 
     public void ResetMomentum()
     {
-        rb.linearVelocity = Vector2.zero;
+        if (rb != null) rb.linearVelocity = Vector2.zero;
     }
 
-    public void SetCoyoteJumpTimer()
-    {
-        currentCoyoteJump = setCoyoteJump;
-    }
-
-    public void SetAdditionalJump()
-    {
-        currentAdditionalJump = setAdditionalJump;
-    }
-
-    [Header("Visual Container Reference")]
-    [SerializeField] private Transform visualsTransform;
+    public void SetCoyoteJumpTimer() => currentCoyoteJump = setCoyoteJump;
+    public void SetAdditionalJump() => currentAdditionalJump = setAdditionalJump;
+    public void SetWallJumpDurationTimer() => currentWallJumpDuration = setWallJumpDuration;
 
     private void FacingDirection()
     {
-        if (isFacingRight && control.horizontalInput == -1)
+        if (control == null) return;
+
+        if (isFacingRight && control.horizontalInput == -1f)
         {
             isFacingRight = false;
-            faceDirection = -1;
+            faceDirection = -1f;
             ApplyVisualFlip(-1f);
         }
-        else if (!isFacingRight && control.horizontalInput == 1)
+        else if (!isFacingRight && control.horizontalInput == 1f)
         {
             isFacingRight = true;
-            faceDirection = 1;
+            faceDirection = 1f;
             ApplyVisualFlip(1f);
         }
     }
@@ -344,58 +436,36 @@ public class PlayerPhysics : MonoBehaviour
             visualsTransform.localScale = currentScale;
         }
     }
+    #endregion
 
-    public void SetWallJumpDurationTimer()
-    {
-        currentWallJumpDuration = setWallJumpDuration;
-    }
-
-    public void Hover()
-    {
-        rb.linearVelocity = new Vector2(HoverXSpeed * player.control.horizontalInput, rb.linearVelocityY * HoverYDampening);
-    }
-
-    [Header("Slippery Settings")]
-    [SerializeField] private LayerMask slipperyLayer;
-    [SerializeField] private float slipperySpeedMultiplier = 1.4f;
-    [SerializeField] private float slipperyAcceleration = 12f;
-    [SerializeField] private float slipperyDeceleration = 2.5f;
-
-    public bool IsOnSlipperyGround()
-    {
-        RaycastHit2D hit = Physics2D.BoxCast(transform.position, groundSensorSize, 0f, Vector2.down, groundSensorCastDistance, slipperyLayer);
-        return hit.collider != null;
-    }
-
-    public void SlipperyWalk()
-    {
-        float targetSpeed = control.horizontalInput * (MovementSpeed * slipperySpeedMultiplier);
-        float rate = (control.horizontalInput != 0) ? slipperyAcceleration : slipperyDeceleration;
-        float newVelocityX = Mathf.MoveTowards(rb.linearVelocityX, targetSpeed, rate * Time.fixedDeltaTime);
-        rb.linearVelocityX = newVelocityX;
-
-        FacingDirection();
-    }
-
+    #region Gizmos & Debugging
     private void OnDrawGizmosSelected()
     {
+        // 1. Collider Preview
         Gizmos.color = Color.yellow;
         Vector3 leglessCenter = transform.position + (Vector3)leglessColliderOffset;
         Gizmos.DrawWireCube(leglessCenter, leglessColliderSize);
-
-        Gizmos.color = new Color(1f, 0.92f, 0.016f, 0.5f);
-        Gizmos.DrawWireCube(transform.position + Vector3.down * leglessGroundSensorCastDistance, groundSensorSize);
 
         Gizmos.color = Color.magenta;
         Vector3 tallCenter = transform.position + (Vector3)tallColliderOffset;
         Gizmos.DrawWireCube(tallCenter, tallColliderSize);
 
-        Gizmos.color = new Color(1f, 0f, 1f, 0.5f);
-        Gizmos.DrawWireCube(transform.position + Vector3.down * tallGroundSensorCastDistance, groundSensorSize);
+        // 2. Dynamic Ground Check Preview
+        if (playerCollider != null)
+        {
+            Bounds bounds = playerCollider.bounds;
+            Vector2 boxOrigin = new Vector2(bounds.center.x, bounds.min.y - (groundSensorCastDistance * 0.5f));
+            Vector2 boxSize = new Vector2(bounds.size.x * groundBoxWidthPercentage, groundSensorSize.y);
 
-        Gizmos.color = Color.red;
-        Vector2 startPos = (Vector2)transform.position + wallSensorOrigin;
-        Vector2 endPos = startPos + (Vector2.right * faceDirection * wallSensorCastDistance);
-        Gizmos.DrawLine(startPos, endPos);
+            Gizmos.color = OnGround() ? Color.green : Color.red;
+            Gizmos.DrawWireCube(boxOrigin, boxSize);
+        }
+
+        // 3. Wall Sensor Line
+        Gizmos.color = Color.cyan;
+        Vector2 wallStart = (Vector2)transform.position + wallSensorOrigin;
+        Vector2 wallEnd = wallStart + (Vector2.right * faceDirection * wallSensorCastDistance);
+        Gizmos.DrawLine(wallStart, wallEnd);
     }
+    #endregion
 }

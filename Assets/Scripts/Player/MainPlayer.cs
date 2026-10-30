@@ -364,6 +364,22 @@ public class MainPlayer : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Initiates a camera teleport sequence before spawning the player at spawnPosition.
+    /// </summary>
+    public void RespawnWithCameraSequence(Vector2 spawnPosition)
+    {
+        if (CameraRespawnController.Instance != null)
+        {
+            StartCoroutine(CameraRespawnController.Instance.RespawnSequence(this, spawnPosition));
+        }
+        else
+        {
+            // Fallback if no CameraRespawnController exists in scene
+            RespawnAt(spawnPosition);
+        }
+    }
+
     public void RespawnAt(Vector2 spawnPosition)
     {
         physics.ResetMomentum();

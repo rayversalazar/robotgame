@@ -9,6 +9,12 @@ public class AStarPathfinder2D : MonoBehaviour
     [SerializeField] private Vector2 gridWorldSize = new Vector2(40f, 40f);
     [SerializeField] private float nodeRadius = 0.4f;
     [SerializeField] private LayerMask obstacleMask;
+    [Tooltip("Walkability check box size in node diameters. Raise it (e.g. 1.6) so paths keep a body-width away from walls.")]
+    [SerializeField] private float clearanceScale = 1.2f;
+    [Tooltip("Max nodes one search may expand before giving up. Stops frame spikes when the target is unreachable.")]
+    [SerializeField] private int maxExpandedNodes = 2000;
+
+    private bool warnedSearchCap;
 
     private Node[,] grid;
     private float nodeDiameter;
@@ -58,7 +64,7 @@ public class AStarPathfinder2D : MonoBehaviour
             for (int y = 0; y < gridSizeY; y++)
             {
                 Vector2 worldPoint = worldBottomLeft + Vector2.right * (x * nodeDiameter + nodeRadius) + Vector2.up * (y * nodeDiameter + nodeRadius);
-                bool walkable = !Physics2D.OverlapBox(worldPoint, Vector2.one * (nodeDiameter * 1.2f), 0f, obstacleMask);
+                bool walkable = !Physics2D.OverlapBox(worldPoint, Vector2.one * (nodeDiameter * clearanceScale), 0f, obstacleMask);
                 grid[x, y] = new Node(walkable, worldPoint, x, y);
             }
         }
@@ -66,6 +72,12 @@ public class AStarPathfinder2D : MonoBehaviour
 
     public List<Vector2> FindPath(Vector2 startPos, Vector2 targetPos)
     {
+        if (grid == null) return null;
+
+        // Outside the grid the node lookup clamps to the border, which sends Wotch toward the grid edge.
+        // Return no path instead; Wotch then flies straight at its target.
+        if (!IsInsideGrid(startPos) || !IsInsideGrid(targetPos)) return null;
+
         Node startNode = NodeFromWorldPoint(startPos);
         Node targetNode = NodeFromWorldPoint(targetPos);
 
@@ -83,11 +95,29 @@ public class AStarPathfinder2D : MonoBehaviour
 
         if (startNode == null || targetNode == null) return null;
 
+        // Nodes are reused between searches - clear leftovers from the previous path
+        startNode.gCost = 0;
+        startNode.hCost = 0;
+        startNode.parent = null;
+
         List<Node> openSet = new List<Node> { startNode };
+        HashSet<Node> openLookup = new HashSet<Node> { startNode }; // O(1) "is it in openSet" check
         HashSet<Node> closedSet = new HashSet<Node>();
+        int expanded = 0;
 
         while (openSet.Count > 0)
         {
+            // Unreachable target = the search floods the whole grid. Bail out instead of stalling the frame.
+            if (++expanded > maxExpandedNodes)
+            {
+                if (!warnedSearchCap)
+                {
+                    warnedSearchCap = true;
+                    Debug.LogWarning($"A* gave up after {maxExpandedNodes} nodes: {startPos} -> {targetPos} is probably unreachable or outside the grid.");
+                }
+                return null;
+            }
+
             Node currentNode = openSet[0];
             for (int i = 1; i < openSet.Count; i++)
             {
@@ -98,6 +128,7 @@ public class AStarPathfinder2D : MonoBehaviour
             }
 
             openSet.Remove(currentNode);
+            openLookup.Remove(currentNode);
             closedSet.Add(currentNode);
 
             if (currentNode == targetNode)
@@ -110,26 +141,51 @@ public class AStarPathfinder2D : MonoBehaviour
                 if (!neighbor.walkable || closedSet.Contains(neighbor)) continue;
 
                 int newMovementCostToNeighbor = currentNode.gCost + GetDistance(currentNode, neighbor);
-                if (newMovementCostToNeighbor < neighbor.gCost || !openSet.Contains(neighbor))
+                if (newMovementCostToNeighbor < neighbor.gCost || !openLookup.Contains(neighbor))
                 {
                     neighbor.gCost = newMovementCostToNeighbor;
                     neighbor.hCost = GetDistance(neighbor, targetNode);
                     neighbor.parent = currentNode;
 
-                    if (!openSet.Contains(neighbor)) openSet.Add(neighbor);
+                    if (openLookup.Add(neighbor)) openSet.Add(neighbor);
                 }
             }
         }
 
         return null;
     }
-    private Node GetNearestWalkableNode(Node node)
+    // Searches outward ring by ring and returns the closest walkable node (old version only checked 1 ring, first hit)
+    private Node GetNearestWalkableNode(Node node, int maxRadius = 4)
     {
-        foreach (Node neighbor in GetNeighbors(node))
+        Node best = null;
+        float bestSqr = float.MaxValue;
+
+        for (int r = 1; r <= maxRadius && best == null; r++)
         {
-            if (neighbor.walkable) return neighbor;
+            for (int x = -r; x <= r; x++)
+            {
+                for (int y = -r; y <= r; y++)
+                {
+                    if (Mathf.Abs(x) != r && Mathf.Abs(y) != r) continue; // ring cells only
+
+                    int cx = node.gridX + x;
+                    int cy = node.gridY + y;
+                    if (cx < 0 || cx >= gridSizeX || cy < 0 || cy >= gridSizeY) continue;
+
+                    Node candidate = grid[cx, cy];
+                    if (!candidate.walkable) continue;
+
+                    float sqr = (candidate.worldPosition - node.worldPosition).sqrMagnitude;
+                    if (sqr < bestSqr)
+                    {
+                        bestSqr = sqr;
+                        best = candidate;
+                    }
+                }
+            }
         }
-        return null;
+
+        return best;
     }
 
     private List<Vector2> RetracePath(Node startNode, Node endNode)
@@ -147,9 +203,12 @@ public class AStarPathfinder2D : MonoBehaviour
         return path;
     }
 
+    // Reused buffer: avoids allocating a new list for every expanded node
+    private readonly List<Node> neighborBuffer = new List<Node>(8);
+
     private List<Node> GetNeighbors(Node node)
     {
-        List<Node> neighbors = new List<Node>();
+        neighborBuffer.Clear();
 
         for (int x = -1; x <= 1; x++)
         {
@@ -160,14 +219,23 @@ public class AStarPathfinder2D : MonoBehaviour
                 int checkX = node.gridX + x;
                 int checkY = node.gridY + y;
 
-                if (checkX >= 0 && checkX < gridSizeX && checkY >= 0 && checkY < gridSizeY)
-                {
-                    neighbors.Add(grid[checkX, checkY]);
-                }
+                if (checkX < 0 || checkX >= gridSizeX || checkY < 0 || checkY >= gridSizeY) continue;
+
+                // No corner cutting: a diagonal step needs both side cells open
+                if (x != 0 && y != 0 &&
+                    (!grid[node.gridX + x, node.gridY].walkable || !grid[node.gridX, node.gridY + y].walkable)) continue;
+
+                neighborBuffer.Add(grid[checkX, checkY]);
             }
         }
 
-        return neighbors;
+        return neighborBuffer;
+    }
+
+    private bool IsInsideGrid(Vector2 worldPosition)
+    {
+        Vector2 local = worldPosition - (Vector2)transform.position;
+        return Mathf.Abs(local.x) <= gridWorldSize.x * 0.5f && Mathf.Abs(local.y) <= gridWorldSize.y * 0.5f;
     }
 
     private Node NodeFromWorldPoint(Vector2 worldPosition)

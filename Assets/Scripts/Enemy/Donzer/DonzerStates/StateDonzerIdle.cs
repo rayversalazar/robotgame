@@ -11,6 +11,7 @@ public class StateDonzerIdle : BaseStateEnemy
 
     public override void EnterState()
     {
+        donzer.SetTouchDamageActive(false);
         donzerPhysics.ResetSpeed();
         // enemy.anim.Play("Walk");
     }

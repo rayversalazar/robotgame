@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class WotchEnemy : BaseEnemy
@@ -10,6 +11,8 @@ public class WotchEnemy : BaseEnemy
     [Header("Hover Settings")]
     [SerializeField] private float hoverHeightAboveGround = 3.5f;
     [SerializeField] private float hoverHorizontalDistance = 3f;
+    [Tooltip("If the player gets further than this from Wotch while it is charging, the charge is cancelled and it chases again. Keep it above the hover distance and below Max Pursuit Distance.")]
+    [SerializeField] private float maxFireDistance = 10f;
     public LayerMask groundLayer;
     public Vector2 targetHoverPosition;
 
@@ -17,7 +20,7 @@ public class WotchEnemy : BaseEnemy
     public Transform laserMuzzle;
     [SerializeField] private LineRenderer laserRenderer;
     [SerializeField] private LayerMask laserHitMask;
-    [SerializeField] private float laserDamage = 2;
+    [SerializeField] private int laserDamage = 2;
 
     [Header("Laser Timers & Burst Settings")]
     public float windUpDuration = 1.5f;
@@ -30,15 +33,22 @@ public class WotchEnemy : BaseEnemy
     [SerializeField] private float thinLaserWidth = 0.15f;
     [SerializeField] private float thickLaserWidth = 0.5f;
 
+    [Header("Facing")]
+    [SerializeField] private float facingDeadzone = 0.5f;
+
     // Runtime Shared Variables across States
     [HideInInspector] public Vector2 lockedLaserDirection;
     [HideInInspector] public int currentShotCount;
+
+    // Targets already hit by the current laser shot (cleared by BeginLaserShot)
+    private readonly HashSet<DamageReceiver> laserHitThisShot = new HashSet<DamageReceiver>();
 
     // Cached States
     public StateWotchPatrol PatrolState { get; private set; }
     public StateWotchDescend DescendState { get; private set; }
     public StateWotchChargeUp ChargeUpState { get; private set; }
     public StateWotchLaserFire LaserFireState { get; private set; }
+    public StateWotchHurt HurtState { get; private set; }
 
     protected override void Awake()
     {
@@ -50,6 +60,7 @@ public class WotchEnemy : BaseEnemy
         DescendState = new StateWotchDescend(this, stateMachine);
         ChargeUpState = new StateWotchChargeUp(this, stateMachine);
         LaserFireState = new StateWotchLaserFire(this, stateMachine);
+        HurtState = new StateWotchHurt(this, stateMachine);
     }
 
     private void Start()
@@ -64,6 +75,18 @@ public class WotchEnemy : BaseEnemy
     {
         if (MainPlayer.Instance == null) return true;
         return Vector2.Distance(transform.position, MainPlayer.Instance.transform.position) > maxPursuitDistance;
+    }
+
+    // Single owner of facing while fighting. States call this; WotchEnemyPhysics no longer writes direction.
+    public void FacePlayer()
+    {
+        if (MainPlayer.Instance == null || physics == null) return;
+
+        float xDiff = MainPlayer.Instance.transform.position.x - transform.position.x;
+        if (Mathf.Abs(xDiff) > facingDeadzone)
+        {
+            physics.direction = Mathf.Sign(xDiff);
+        }
     }
 
     public bool HasLineOfSightToPlayer(out Vector2 directionToPlayer)
@@ -129,6 +152,9 @@ public class WotchEnemy : BaseEnemy
         laserRenderer.SetPosition(1, endPoint);
     }
 
+    // Call once at the start of every shot so each target can only be hit once per shot
+    public void BeginLaserShot() => laserHitThisShot.Clear();
+
     public void DealLaserDamage(Vector2 targetDirection)
     {
         if (laserMuzzle == null) return;
@@ -139,14 +165,27 @@ public class WotchEnemy : BaseEnemy
         RaycastHit2D groundHit = Physics2D.Raycast(origin, dir, 100f, groundLayer);
         float distance = groundHit.collider != null ? groundHit.distance : 100f;
 
-        RaycastHit2D[] hits = Physics2D.RaycastAll(origin, dir, distance, laserHitMask);
+        // CircleCast so the hit area matches the thick beam visual
+        RaycastHit2D[] hits = Physics2D.CircleCastAll(origin, thickLaserWidth * 0.5f, dir, distance, laserHitMask);
+
+        // Same weight source EnemyTouchDamage uses (2nd TakeDamage argument is attackerWeight, not direction)
+        float attackerWeight = damageReceiver != null ? damageReceiver.entityWeight : 0f;
+
         foreach (RaycastHit2D hit in hits)
         {
-            if (hit.collider != null && hit.collider.TryGetComponent(out DamageReceiver receiver))
-            {
-                receiver.TakeDamage((int)laserDamage, physics.direction, origin, TargetPart.Any);
-            }
+            if (hit.collider == null || !hit.collider.TryGetComponent(out DamageReceiver receiver)) continue;
+            if (receiver == damageReceiver) continue;        // never hit ourselves
+            if (!laserHitThisShot.Add(receiver)) continue;   // already hit by this shot
+
+            receiver.TakeDamage(laserDamage, attackerWeight, origin, TargetPart.Any);
         }
+    }
+
+    // True when the player is too far away to fire at (the charge is cancelled and Wotch chases again)
+    public bool IsPlayerBeyondFireDistance()
+    {
+        if (MainPlayer.Instance == null) return true;
+        return Vector2.Distance(transform.position, MainPlayer.Instance.transform.position) > maxFireDistance;
     }
 
     public void DisableLaser()
@@ -156,7 +195,18 @@ public class WotchEnemy : BaseEnemy
 
     protected override void OnDamageReceived()
     {
-        if (currentKnockbackDuration > 0) physics.Knockback();
+        if (stateMachine == null || stateMachine.currentState == null) return;
+
+        // Knockback gate kept as-is. Hurt state applies the knockback and stops flight/laser.
+        if (currentKnockbackDuration > 0)
+        {
+            stateMachine.ChangeState(HurtState);
+        }
+        else if (stateMachine.currentState == PatrolState)
+        {
+            // Hit while idle (e.g. from outside detection range) -> start pursuing
+            stateMachine.ChangeState(DescendState);
+        }
     }
 
     protected override void OnDeathReceived()
@@ -227,6 +277,16 @@ public class WotchEnemy : BaseEnemy
 
         result = calculatedPos;
         return true;
+    }
+
+    private void OnValidate()
+    {
+        // Wotch must be able to fire from its own hover spot, otherwise Descend never hands over to ChargeUp
+        float hoverDistance = Mathf.Sqrt(hoverHeightAboveGround * hoverHeightAboveGround + hoverHorizontalDistance * hoverHorizontalDistance);
+        if (maxFireDistance < hoverDistance * 1.3f)
+        {
+            Debug.LogWarning($"{name}: Max Fire Distance ({maxFireDistance}) is too close to the hover distance ({hoverDistance:F1}). Raise it to about {hoverDistance * 1.5f:F0} or more.", this);
+        }
     }
 
     private void OnDrawGizmosSelected()

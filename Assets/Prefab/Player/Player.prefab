@@ -464,6 +464,10 @@ MonoBehaviour:
   damageToEnemyLayer: 10
   weightPenaltyFactor: 0.05
   _baseMovementSpeed: 15
+  momentumDeceleration: 12
+  isFacingRight: 1
+  faceDirection: 1
+  visualsTransform: {fileID: 8084311261683587881}
   _baseJumpForce: 35
   _weakJumpForce: 30
   jumpFallDampening: 0.45
@@ -478,17 +482,19 @@ MonoBehaviour:
   currentKnockbackDuration: 0
   groundSensorSize: {x: 1.13, y: 0.25}
   groundSensorCastDistance: 1.615
+  groundBoxWidthPercentage: 0.85
   groundLayer:
     serializedVersion: 2
     m_Bits: 64
   enemyBoxLayer:
     serializedVersion: 2
     m_Bits: 32768
-  _baseDashforce: 60
-  setDashDuration: 0.3
-  currentDashDuration: 0
-  setDashCooldown: 2
-  currentDashCooldown: 0
+  slipperyLayer:
+    serializedVersion: 2
+    m_Bits: 65536
+  slipperySpeedMultiplier: 1.4
+  slipperyAcceleration: 12
+  slipperyDeceleration: 2.5
   wallSensorOrigin: {x: 0, y: 0.45}
   wallSensorCastDistance: 1.14
   wallLayer:
@@ -499,18 +505,14 @@ MonoBehaviour:
   currentWallJumpDuration: 0
   maxUnequippedWallClimbs: 2
   currentWallClimbs: 0
+  _baseDashforce: 60
+  setDashDuration: 0.3
+  currentDashDuration: 0
+  setDashCooldown: 2
+  currentDashCooldown: 0
   _baseHoverXSpeed: 15
   _baseHoverYDampening: 0.2
-  isFacingRight: 1
-  faceDirection: 1
   dashHitbox: {fileID: 5707135373149190544}
-  visualsTransform: {fileID: 8084311261683587881}
-  slipperyLayer:
-    serializedVersion: 2
-    m_Bits: 65536
-  slipperySpeedMultiplier: 1.4
-  slipperyAcceleration: 12
-  slipperyDeceleration: 2.5
 --- !u!114 &2387520712903141342
 MonoBehaviour:
   m_ObjectHideFlags: 0

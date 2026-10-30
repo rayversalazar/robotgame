@@ -120,7 +120,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &8886674414380514640
 Transform:
   m_ObjectHideFlags: 0
@@ -246,16 +246,17 @@ MonoBehaviour:
   scrapItemPrefab: {fileID: 0}
   dropChance: 1
   dropOffset: {x: 0, y: 0.5}
-  detectionRadius: 29.41
+  detectionRadius: 28.4
   maxPursuitDistance: 46.1
   visionObstacleMask:
     serializedVersion: 2
-    m_Bits: 64
-  hoverHeightAboveGround: 7.34
-  hoverHorizontalDistance: 0.96
+    m_Bits: 69696
+  hoverHeightAboveGround: 8.52
+  hoverHorizontalDistance: 5
+  maxFireDistance: 15
   groundLayer:
     serializedVersion: 2
-    m_Bits: 64
+    m_Bits: 69696
   targetHoverPosition: {x: 0, y: 0}
   laserMuzzle: {fileID: 70578727485809901}
   laserRenderer: {fileID: 5968763826759928859}
@@ -269,6 +270,7 @@ MonoBehaviour:
   shotsPerSequence: 3
   thinLaserWidth: 0.05
   thickLaserWidth: 0.35
+  facingDeadzone: 0.5
   lockedLaserDirection: {x: 0, y: 0}
   currentShotCount: 0
 --- !u!114 &8454296663745535660
@@ -289,11 +291,11 @@ MonoBehaviour:
   _baseKnockbackForceY: 3
   flySpeed: 8.11
   enemyWeightValue: 5
-  waypointReachDistance: 0.2
-  reachTargetThreshold: 12
-  pathRecalculateInterval: 0.1
-  minGroundClearance: 2.5
-  forwardCheckDistance: 1.5
+  waypointReachDistance: 0.8
+  reachTargetThreshold: 4.5
+  pathRecalculateInterval: 0.5
+  minGroundClearance: 1
+  forwardCheckDistance: 3.15
   bodyBoxCastSize: {x: 2.87, y: 2.13}
   groundLayer:
     serializedVersion: 2

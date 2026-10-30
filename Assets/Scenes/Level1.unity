@@ -20879,11 +20879,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8823806104089957698, guid: 7aa9d12d09f643b4eaca812899e9e2dd, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 62.56
+      value: 126.56
       objectReference: {fileID: 0}
     - target: {fileID: 8823806104089957698, guid: 7aa9d12d09f643b4eaca812899e9e2dd, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 25.9
+      value: 30.9
       objectReference: {fileID: 0}
     - target: {fileID: 8823806104089957698, guid: 7aa9d12d09f643b4eaca812899e9e2dd, type: 3}
       propertyPath: m_LocalPosition.z
@@ -21326,6 +21326,8 @@ MonoBehaviour:
   obstacleMask:
     serializedVersion: 2
     m_Bits: 4160
+  clearanceScale: 1.2
+  maxExpandedNodes: 2000
 --- !u!4 &407073696
 Transform:
   m_ObjectHideFlags: 0
@@ -23555,6 +23557,14 @@ PrefabInstance:
       propertyPath: BoundingShape2D
       value: 
       objectReference: {fileID: 1619320070}
+    - target: {fileID: 1429096601769838151, guid: 17a4f9d3b52ac504cba82b79b02e7862, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 127.760925
+      objectReference: {fileID: 0}
+    - target: {fileID: 1429096601769838151, guid: 17a4f9d3b52ac504cba82b79b02e7862, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 30.95652
+      objectReference: {fileID: 0}
     - target: {fileID: 1603425149537265121, guid: 17a4f9d3b52ac504cba82b79b02e7862, type: 3}
       propertyPath: m_LocalPosition.x
       value: -1.20093
@@ -23606,6 +23616,10 @@ PrefabInstance:
     - target: {fileID: 4184693658099275831, guid: 17a4f9d3b52ac504cba82b79b02e7862, type: 3}
       propertyPath: m_Name
       value: CameraRig
+      objectReference: {fileID: 0}
+    - target: {fileID: 8360492777656216366, guid: 17a4f9d3b52ac504cba82b79b02e7862, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 127.76093
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

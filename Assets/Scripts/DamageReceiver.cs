@@ -71,6 +71,8 @@ public class DamageReceiver : MonoBehaviour
     // 3. Add TargetPart parameter with a default value of Any
     public void TakeDamage(int amount, float attackerWeight, Vector2 attackerPosition, TargetPart targetPart = TargetPart.Any)
     {
+        if (currentHP <= 0) return; // already dead: stops OnDeath firing again (double item drops)
+
         int multiplier = GetDirectionalMultiplier(attackerPosition);
         int finalDamage = amount * multiplier;
 

@@ -88,7 +88,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 359174379233153661, guid: 9bbeea26aaa9477449d06922a31417f2, type: 3}
       propertyPath: m_Mass
-      value: 1000
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 359174379233153661, guid: 9bbeea26aaa9477449d06922a31417f2, type: 3}
+      propertyPath: m_CollisionDetection
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1440565592304451654, guid: 9bbeea26aaa9477449d06922a31417f2, type: 3}
       propertyPath: m_FlipX

@@ -102,11 +102,7 @@ public class WotchEnemyPhysics : BaseEnemyPhysics
         Vector2 newPos = Vector2.MoveTowards(rb.position, moveTarget, flySpeed * Time.fixedDeltaTime);
         rb.MovePosition(newPos);
 
-        float xDiff = targetPosition.x - transform.position.x;
-        if (Mathf.Abs(xDiff) > 0.5f) // Increased deadzone threshold
-        {
-            direction = Mathf.Sign(xDiff);
-        }
+        // Facing is owned by the states (WotchEnemy.FacePlayer). Physics only moves the body.
     }
 
     public void StopFlight()
