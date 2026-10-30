@@ -11,8 +11,8 @@ public class StatePlayerSlippery : BaseStatePlayer
 
     public override void StateUpdate()
     {
-        // 1. Jump transition
-        if (player.control.JumpTriggered)
+        // 1. Jump transition using Jump Buffer Consumption
+        if (player.control.ConsumeJumpBuffer())
         {
             stateMachine.ChangeState(player.Jump);
             return;

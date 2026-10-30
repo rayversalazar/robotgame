@@ -33,6 +33,8 @@ public class PlayerPhysics : MonoBehaviour
     [Header("Walk")]
     [SerializeField] float _baseMovementSpeed;
     float MovementSpeed => (_baseMovementSpeed * player.TotalHorizontalSpeedMult) / Weight;
+    [Header("Momentum Settings")]
+    [SerializeField] private float momentumDeceleration = 12f;
 
     [Header("Jump")]
     [SerializeField] float _baseJumpForce;
@@ -167,7 +169,20 @@ public class PlayerPhysics : MonoBehaviour
 
     public void Walk()
     {
-        rb.linearVelocityX = MovementSpeed * control.horizontalInput;
+        float targetSpeed = MovementSpeed * control.horizontalInput;
+
+        // If carrying excess horizontal momentum (from slippery ground, dashes, or boosts)
+        if (Mathf.Abs(rb.linearVelocityX) > MovementSpeed)
+        {
+            // Gradually decay velocity towards normal target speed instead of snapping instantly
+            rb.linearVelocityX = Mathf.MoveTowards(rb.linearVelocityX, targetSpeed, momentumDeceleration * Time.fixedDeltaTime);
+        }
+        else
+        {
+            // Standard responsive ground/air control when within normal speed limits
+            rb.linearVelocityX = targetSpeed;
+        }
+
         FacingDirection();
     }
 

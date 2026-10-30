@@ -454,7 +454,7 @@ MonoBehaviour:
   playerCollider: {fileID: 0}
   leglessColliderSize: {x: 1.22, y: 3.35}
   leglessColliderOffset: {x: 0, y: -0.08}
-  leglessGroundSensorCastDistance: 1.64
+  leglessGroundSensorCastDistance: 1.639
   tallColliderSize: {x: 1.22, y: 4.26}
   tallColliderOffset: {x: 0, y: -0.5355}
   tallGroundSensorCastDistance: 2.55
@@ -465,7 +465,7 @@ MonoBehaviour:
   weightPenaltyFactor: 0.05
   _baseMovementSpeed: 15
   _baseJumpForce: 35
-  _weakJumpForce: 20
+  _weakJumpForce: 30
   jumpFallDampening: 0.45
   setCoyoteJump: 0.25
   currentCoyoteJump: -0.0067219157
