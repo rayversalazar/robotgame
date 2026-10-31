@@ -558,11 +558,11 @@ MonoBehaviour:
   player: {fileID: 0}
   playerCollider: {fileID: 0}
   leglessColliderSize: {x: 1.22, y: 3.35}
-  leglessColliderOffset: {x: 0, y: -0.08}
-  leglessGroundSensorCastDistance: 1.6388
+  leglessColliderOffset: {x: 0, y: -0.02}
+  leglessGroundSensorCastDistance: 0.3
   tallColliderSize: {x: 1.22, y: 4.26}
   tallColliderOffset: {x: 0, y: -0.5355}
-  tallGroundSensorCastDistance: 2.55
+  tallGroundSensorCastDistance: 0.27
   defaultGravity: 4.5
   playerLayer: 7
   playerImmuneLayer: 11
@@ -605,7 +605,7 @@ MonoBehaviour:
   wallLayer:
     serializedVersion: 2
     m_Bits: 4096
-  _baseWallJumpForce: {x: 8, y: 38}
+  _baseWallJumpForce: {x: 14.43, y: 38}
   setWallJumpDuration: 0.3
   currentWallJumpDuration: 0
   maxUnequippedWallClimbs: 2
@@ -616,7 +616,7 @@ MonoBehaviour:
   setDashCooldown: 2
   currentDashCooldown: 0
   _baseHoverXSpeed: 15
-  _baseHoverYDampening: 0.2
+  _baseHoverYDampening: 0.6
   dashHitbox: {fileID: 5707135373149190544}
 --- !u!114 &2387520712903141342
 MonoBehaviour:

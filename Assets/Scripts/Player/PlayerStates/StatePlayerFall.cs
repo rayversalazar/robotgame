@@ -6,7 +6,7 @@ public class StatePlayerFall : BaseStatePlayer
 
     public override void EnterState()
     {
-        player.anim.Play(player.fallAnim); 
+        player.anim.Play(player.fallAnim);
         player.physics.JumpCutOff();
 
         // If stepping off a ledge (without jumping), start the coyote jump window
@@ -19,29 +19,28 @@ public class StatePlayerFall : BaseStatePlayer
     public override void StateUpdate()
     {
         // 1. GROUND LANDING & BUFFERED LANDING JUMP
-        if (player.physics.OnGround()) 
+        // Ground landing check strictly requires minimum air time to have elapsed
+        if (player.physics.OnGround() && player.physics.currentMinAirTimer <= 0f)
         {
-            player.physics.hasJumped = false; 
+            player.physics.hasJumped = false;
 
-            // If player buffered a jump right before touching down, jump immediately
             if (player.control.ConsumeJumpBuffer())
             {
                 stateMachine.ChangeState(player.Jump);
                 return;
             }
 
-            // Route ground state based on terrain and movement input
-            if (player.physics.IsOnSlipperyGround()) 
+            if (player.physics.IsOnSlipperyGround())
             {
                 stateMachine.ChangeState(player.Slippery);
             }
-            else if (player.control.horizontalInput != 0) 
+            else if (player.control.horizontalInput != 0)
             {
-                stateMachine.ChangeState(player.Run); 
+                stateMachine.ChangeState(player.Run);
             }
             else
             {
-                stateMachine.ChangeState(player.Idle); 
+                stateMachine.ChangeState(player.Idle);
             }
             return;
         }
@@ -58,46 +57,47 @@ public class StatePlayerFall : BaseStatePlayer
         }
 
         // 3. MID-AIR / DOUBLE JUMP
+        // Strictly detects if minimum air time has elapsed before allowing a mid-air jump
         if (player.control.ConsumeJumpBuffer())
         {
-            if (player.CanDoubleJump && player.physics.currentAdditionalJump > 0) 
+            if (player.physics.currentMinAirTimer <= 0f && player.CanDoubleJump && player.physics.currentAdditionalJump > 0)
             {
-                player.physics.ResetMomentum(); 
-                player.physics.currentAdditionalJump--; 
-                stateMachine.ChangeState(player.Jump); 
+                player.physics.ResetMomentum();
+                player.physics.currentAdditionalJump--;
+                stateMachine.ChangeState(player.Jump);
                 return;
             }
         }
 
         // 4. DOWN DASH ABILITY
-        if (player.CanDownDash && player.control.ShiftAndSPerformed()) 
+        if (player.control.verticalInput == -1f)
         {
-            stateMachine.ChangeState(player.DownDash); 
+            stateMachine.ChangeState(player.DownDash);
             return;
         }
 
         // 5. HOVER ABILITY
-        if (player.CanHover && player.control.verticalInput == 1f) 
+        if (player.CanHover && player.control.verticalInput == 1f)
         {
-            stateMachine.ChangeState(player.Hover); 
+            stateMachine.ChangeState(player.Hover);
             return;
         }
 
         // 6. WALL CLIMB / SLIDE
-        if (player.physics.WallSensor() && player.physics.CanExecuteWallClimb) 
+        if (player.physics.WallSensor() && player.physics.CanExecuteWallClimb)
         {
-            stateMachine.ChangeState(player.WallClimb); 
+            stateMachine.ChangeState(player.WallClimb);
             return;
         }
     }
 
     public override void StateFixedUpdate()
     {
-        player.physics.Walk(); 
+        player.physics.Walk();
     }
 
     public override void ExitState()
     {
-        // Clean exit - buffer consumption handles single-frame input reset
+        // Clean exit
     }
 }

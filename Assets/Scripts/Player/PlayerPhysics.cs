@@ -15,13 +15,13 @@ public class PlayerPhysics : MonoBehaviour
     #region Collider & Leg Height Settings
     [Header("Legless Physics Settings")]
     [SerializeField] private Vector2 leglessColliderSize = new Vector2(0.8f, 1.2f);
-    [SerializeField] private Vector2 leglessColliderOffset = new Vector2(0f, 0f);
-    [SerializeField] private float leglessGroundSensorCastDistance = 0.65f;
+    [SerializeField] private Vector2 leglessColliderOffset = new Vector2(0f, 0.6f);
+    [SerializeField] private float leglessGroundSensorCastDistance = 0.08f;
 
     [Header("Tall Physics Settings")]
     [SerializeField] private Vector2 tallColliderSize = new Vector2(0.8f, 1.8f);
-    [SerializeField] private Vector2 tallColliderOffset = new Vector2(0f, -0.3f);
-    [SerializeField] private float tallGroundSensorCastDistance = 0.95f;
+    [SerializeField] private Vector2 tallColliderOffset = new Vector2(0f, 0.9f);
+    [SerializeField] private float tallGroundSensorCastDistance = 0.08f;
     #endregion
 
     #region Gravity & Layer Settings
@@ -57,7 +57,7 @@ public class PlayerPhysics : MonoBehaviour
     [SerializeField] private Transform visualsTransform;
     #endregion
 
-    #region Jump Parameters
+    #region Jump & Air Time Parameters
     [Header("Jump Settings")]
     [SerializeField] private float _baseJumpForce = 14f;
     [SerializeField] private float _weakJumpForce = 10f;
@@ -68,6 +68,10 @@ public class PlayerPhysics : MonoBehaviour
     [SerializeField] private float setCoyoteJump = 0.15f;
     public float currentCoyoteJump;
     public bool hasJumped;
+
+    [Header("Minimum Air Time Guard")]
+    [SerializeField] private float setMinAirTime = 0.15f;
+    public float currentMinAirTimer;
 
     [SerializeField] private int setAdditionalJump = 0;
     public int currentAdditionalJump;
@@ -88,8 +92,6 @@ public class PlayerPhysics : MonoBehaviour
     [Header("Ground Sensor")]
     [SerializeField] private Vector2 groundSensorSize = new Vector2(0.7f, 0.1f);
     [SerializeField] private float groundSensorCastDistance = 0.08f;
-    [Range(0.5f, 0.95f)]
-    [SerializeField] private float groundBoxWidthPercentage = 0.85f;
     [SerializeField] private LayerMask groundLayer;
     [SerializeField] private LayerMask enemyBoxLayer;
 
@@ -168,6 +170,7 @@ public class PlayerPhysics : MonoBehaviour
     #region Physics Logic & Movement
     private void TickTimers()
     {
+        if (currentMinAirTimer > 0f) currentMinAirTimer -= Time.deltaTime;
         if (currentCoyoteJump > 0f) currentCoyoteJump -= Time.deltaTime;
         if (currentKnockbackDuration > 0f) currentKnockbackDuration -= Time.deltaTime;
         if (currentDashDuration > 0f) currentDashDuration -= Time.deltaTime;
@@ -186,6 +189,8 @@ public class PlayerPhysics : MonoBehaviour
 
     public void SetLegHeightMode(bool hasLegs)
     {
+        if (playerCollider == null) playerCollider = GetComponent<BoxCollider2D>();
+
         if (playerCollider != null)
         {
             Vector2 newSize = hasLegs ? tallColliderSize : leglessColliderSize;
@@ -198,7 +203,7 @@ public class PlayerPhysics : MonoBehaviour
             playerCollider.offset = newOffset;
 
             float heightDifference = oldBottom - newBottom;
-            if (heightDifference > 0 && OnGround())
+            if (heightDifference > 0 && Application.isPlaying && OnGround())
             {
                 transform.position += new Vector3(0, heightDifference, 0);
             }
@@ -213,7 +218,6 @@ public class PlayerPhysics : MonoBehaviour
 
         float targetSpeed = MovementSpeed * control.horizontalInput;
 
-        // If carrying excess horizontal momentum (from slippery ground, dashes, or boosts)
         if (Mathf.Abs(rb.linearVelocityX) > MovementSpeed)
         {
             rb.linearVelocityX = Mathf.MoveTowards(rb.linearVelocityX, targetSpeed, momentumDeceleration * Time.fixedDeltaTime);
@@ -237,21 +241,11 @@ public class PlayerPhysics : MonoBehaviour
         FacingDirection();
     }
 
-    // Inside PlayerPhysics.cs
-
     public void Jump()
     {
         if (rb == null) return;
 
-        // If jumping while in mid-air, consume one additional jump charge
-        if (!OnGround())
-        {
-            if (currentAdditionalJump > 0)
-            {
-                currentAdditionalJump--;
-            }
-        }
-
+        currentCoyoteJump = 0f;
         rb.linearVelocityY = JumpForce;
         hasJumped = true;
     }
@@ -308,14 +302,18 @@ public class PlayerPhysics : MonoBehaviour
     {
         if (rb == null || control == null) return;
         rb.linearVelocity = new Vector2(HoverXSpeed * control.horizontalInput, rb.linearVelocityY * HoverYDampening);
+        FacingDirection();
     }
     #endregion
 
     #region Ground, Wall & Environment Detection
     public bool OnGround()
     {
+        // Ignore ground hits while traveling upward
+        if (rb != null && rb.linearVelocityY > 0.05f) return false;
+
         RaycastHit2D hit = GroundSensor();
-        bool isGrounded = hit.collider != null;
+        bool isGrounded = hit.collider != null && hit.normal.y >= 0.7f;
 
         if (isGrounded)
         {
@@ -328,42 +326,40 @@ public class PlayerPhysics : MonoBehaviour
     private RaycastHit2D GroundSensor()
     {
         Vector2 origin;
-        Vector2 boxSize;
+        BoxCollider2D col = playerCollider != null ? playerCollider : GetComponent<BoxCollider2D>();
 
-        if (playerCollider != null)
+        if (col != null)
         {
-            Bounds bounds = playerCollider.bounds;
+            Bounds bounds = col.bounds;
             origin = new Vector2(bounds.center.x, bounds.min.y);
-            boxSize = new Vector2(bounds.size.x * groundBoxWidthPercentage, groundSensorSize.y);
         }
         else
         {
             origin = transform.position;
-            boxSize = groundSensorSize;
         }
 
-        return Physics2D.BoxCast(origin, boxSize, 0f, Vector2.down, groundSensorCastDistance, groundLayer | enemyBoxLayer);
+        return Physics2D.BoxCast(origin, groundSensorSize, 0f, Vector2.down, groundSensorCastDistance, groundLayer | enemyBoxLayer);
     }
 
     public bool IsOnSlipperyGround()
     {
-        Vector2 origin;
-        Vector2 boxSize;
+        if (rb != null && rb.linearVelocityY > 0.05f) return false;
 
-        if (playerCollider != null)
+        Vector2 origin;
+        BoxCollider2D col = playerCollider != null ? playerCollider : GetComponent<BoxCollider2D>();
+
+        if (col != null)
         {
-            Bounds bounds = playerCollider.bounds;
+            Bounds bounds = col.bounds;
             origin = new Vector2(bounds.center.x, bounds.min.y);
-            boxSize = new Vector2(bounds.size.x * groundBoxWidthPercentage, groundSensorSize.y);
         }
         else
         {
             origin = transform.position;
-            boxSize = groundSensorSize;
         }
 
-        RaycastHit2D hit = Physics2D.BoxCast(origin, boxSize, 0f, Vector2.down, groundSensorCastDistance, slipperyLayer);
-        return hit.collider != null;
+        RaycastHit2D hit = Physics2D.BoxCast(origin, groundSensorSize, 0f, Vector2.down, groundSensorCastDistance, slipperyLayer);
+        return hit.collider != null && hit.normal.y >= 0.7f;
     }
 
     public bool WallSensor()
@@ -375,6 +371,7 @@ public class PlayerPhysics : MonoBehaviour
     #endregion
 
     #region Timers & State Helpers
+    public void SetMinAirTimer() => currentMinAirTimer = setMinAirTime;
     public void SetKnockbackDurationTimer() => currentKnockbackDuration = setKnockbackDuration;
     public void SetDashDurationTimer() => currentDashDuration = setDashDuration;
 
@@ -439,29 +436,46 @@ public class PlayerPhysics : MonoBehaviour
     #endregion
 
     #region Gizmos & Debugging
-    private void OnDrawGizmosSelected()
+    private void OnDrawGizmos()
     {
-        // 1. Collider Preview
+        Vector3 playerPos = transform.position;
+
+        // 1. LEGLESS MODE
+        Vector3 leglessCenter = playerPos + (Vector3)leglessColliderOffset;
         Gizmos.color = Color.yellow;
-        Vector3 leglessCenter = transform.position + (Vector3)leglessColliderOffset;
         Gizmos.DrawWireCube(leglessCenter, leglessColliderSize);
 
+        float leglessBottomY = leglessCenter.y - (leglessColliderSize.y / 2f);
+        Vector2 leglessSensorOrigin = new Vector2(leglessCenter.x, leglessBottomY - (leglessGroundSensorCastDistance * 0.5f));
+
+        Gizmos.color = new Color(1f, 0.8f, 0f, 1f);
+        Gizmos.DrawWireCube(leglessSensorOrigin, groundSensorSize);
+
+        // 2. TALL MODE
+        Vector3 tallCenter = playerPos + (Vector3)tallColliderOffset;
         Gizmos.color = Color.magenta;
-        Vector3 tallCenter = transform.position + (Vector3)tallColliderOffset;
         Gizmos.DrawWireCube(tallCenter, tallColliderSize);
 
-        // 2. Dynamic Ground Check Preview
-        if (playerCollider != null)
-        {
-            Bounds bounds = playerCollider.bounds;
-            Vector2 boxOrigin = new Vector2(bounds.center.x, bounds.min.y - (groundSensorCastDistance * 0.5f));
-            Vector2 boxSize = new Vector2(bounds.size.x * groundBoxWidthPercentage, groundSensorSize.y);
+        float tallBottomY = tallCenter.y - (tallColliderSize.y / 2f);
+        Vector2 tallSensorOrigin = new Vector2(tallCenter.x, tallBottomY - (tallGroundSensorCastDistance * 0.5f));
 
-            Gizmos.color = OnGround() ? Color.green : Color.red;
-            Gizmos.DrawWireCube(boxOrigin, boxSize);
+        Gizmos.color = new Color(0.2f, 0.9f, 1f, 1f);
+        Gizmos.DrawWireCube(tallSensorOrigin, groundSensorSize);
+
+        // 3. RUNTIME ACTIVE SENSOR
+        if (Application.isPlaying)
+        {
+            BoxCollider2D col = playerCollider != null ? playerCollider : GetComponent<BoxCollider2D>();
+            if (col != null)
+            {
+                Vector2 activeOrigin = new Vector2(col.bounds.center.x, col.bounds.min.y - (groundSensorCastDistance * 0.5f));
+
+                Gizmos.color = OnGround() ? Color.green : Color.red;
+                Gizmos.DrawWireCube(activeOrigin, groundSensorSize);
+            }
         }
 
-        // 3. Wall Sensor Line
+        // 4. WALL SENSOR LINE
         Gizmos.color = Color.cyan;
         Vector2 wallStart = (Vector2)transform.position + wallSensorOrigin;
         Vector2 wallEnd = wallStart + (Vector2.right * faceDirection * wallSensorCastDistance);

@@ -8,6 +8,8 @@ public enum SceneIndex
     MainMenu = 0, // Added Main Menu
     Level_01 = 1,
     Level_02 = 2,
+    level_03 = 3,
+    level_04 = 4
 }
 public class LevelManager : MonoBehaviour
 {

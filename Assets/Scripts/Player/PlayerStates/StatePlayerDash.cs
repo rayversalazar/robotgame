@@ -7,6 +7,7 @@
     }
     public override void EnterState()
     {
+        player.physics.ResetMomentum();
         player.physics.SetDashDurationTimer();
         player.physics.Dash();
     }
@@ -26,5 +27,6 @@
     {
         player.physics.SetDashCooldownTimer();
         player.EnemiesHitSetClear();
+        player.physics.ResetMomentum();
     }
 }

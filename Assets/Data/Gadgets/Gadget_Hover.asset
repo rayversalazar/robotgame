@@ -17,6 +17,6 @@ MonoBehaviour:
   description: Allows attack blocking and ground pound.
   ability: 4
   itemWeight: 1
-  horizontalSpeedMult: 1.1
+  horizontalSpeedMult: 1.3
   upwardSpeedMult: 1
-  downwardSpeedMult: 0.7
+  downwardSpeedMult: 1

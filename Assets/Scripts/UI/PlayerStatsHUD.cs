@@ -70,7 +70,7 @@ public class PlayerStatsHUD : MonoBehaviour
         // 1. Single Multi-line Text Output
         if (statsDisplayText != null)
         {
-            statsDisplayText.text = $"<b>WEIGHT:</b> {totalWeight:F1} kg\n" +
+            statsDisplayText.text = $"<b>WEIGHT:</b> {totalWeight:F1} units\n" +
                                    $"<b>HORIZ SPEED:</b> {hSpeed:F0}%\n" +
                                    $"<b>UP SPEED:</b> {uSpeed:F0}%\n" +
                                    $"<b>DOWN SPEED:</b> {dSpeed:F0}%";

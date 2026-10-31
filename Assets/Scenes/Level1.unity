@@ -20972,7 +20972,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 989e33d38c254f949b68e654dd185f15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BodyPartVisual
-  part: {fileID: 365129523}
+  targetPart: 0
+  part: {fileID: 0}
   targetImage: {fileID: 180602597}
   colorScheme: {fileID: 11400000, guid: 7a40218b617048546af0085a3a1a3e0f, type: 2}
 --- !u!114 &180602597
@@ -21265,28 +21266,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 5aac5463557a3374ab29b9e769299909, type: 3}
---- !u!114 &291599986 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 2201295692165553563, guid: 099394cdcebdae04eb63402e5d363422, type: 3}
-  m_PrefabInstance: {fileID: 8934706700170976652}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2ec86512710bcb04fbe7bf57d9241e9c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BodyPart
---- !u!114 &365129523 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 9124757452204246310, guid: 099394cdcebdae04eb63402e5d363422, type: 3}
-  m_PrefabInstance: {fileID: 8934706700170976652}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2ec86512710bcb04fbe7bf57d9241e9c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BodyPart
 --- !u!224 &392780780 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 4796092953874076032, guid: 005073db02c6d8e40a56c834ece6c273, type: 3}
@@ -21393,7 +21372,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 989e33d38c254f949b68e654dd185f15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BodyPartVisual
-  part: {fileID: 1579582510}
+  targetPart: 0
+  part: {fileID: 0}
   targetImage: {fileID: 435816769}
   colorScheme: {fileID: 11400000, guid: 7a40218b617048546af0085a3a1a3e0f, type: 2}
 --- !u!114 &435816769
@@ -21542,7 +21522,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 989e33d38c254f949b68e654dd185f15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BodyPartVisual
-  part: {fileID: 365129523}
+  targetPart: 0
+  part: {fileID: 0}
   targetImage: {fileID: 706853874}
   colorScheme: {fileID: 11400000, guid: 7a40218b617048546af0085a3a1a3e0f, type: 2}
 --- !u!114 &706853874
@@ -21720,17 +21701,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 735795796}
   m_CullTransparentMesh: 1
---- !u!114 &747103546 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7345306411214802196, guid: 099394cdcebdae04eb63402e5d363422, type: 3}
-  m_PrefabInstance: {fileID: 8934706700170976652}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 402eff531c482294abc127729c891c5c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ScrapWallet
 --- !u!1001 &900435752
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -23077,63 +23047,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dc0556c4aa0c2a34788b059102672169, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RetryManager
---- !u!1001 &1075896257
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 612807238000047558, guid: 2f00789f269d4a748a8e08e7b7516d84, type: 3}
-      propertyPath: m_Name
-      value: InputManager
-      objectReference: {fileID: 0}
-    - target: {fileID: 5257265722809993600, guid: 2f00789f269d4a748a8e08e7b7516d84, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -1.20093
-      objectReference: {fileID: 0}
-    - target: {fileID: 5257265722809993600, guid: 2f00789f269d4a748a8e08e7b7516d84, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 6.27948
-      objectReference: {fileID: 0}
-    - target: {fileID: 5257265722809993600, guid: 2f00789f269d4a748a8e08e7b7516d84, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5257265722809993600, guid: 2f00789f269d4a748a8e08e7b7516d84, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5257265722809993600, guid: 2f00789f269d4a748a8e08e7b7516d84, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5257265722809993600, guid: 2f00789f269d4a748a8e08e7b7516d84, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5257265722809993600, guid: 2f00789f269d4a748a8e08e7b7516d84, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5257265722809993600, guid: 2f00789f269d4a748a8e08e7b7516d84, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5257265722809993600, guid: 2f00789f269d4a748a8e08e7b7516d84, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5257265722809993600, guid: 2f00789f269d4a748a8e08e7b7516d84, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 2f00789f269d4a748a8e08e7b7516d84, type: 3}
 --- !u!1 &1142009833
 GameObject:
   m_ObjectHideFlags: 0
@@ -23184,7 +23097,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 989e33d38c254f949b68e654dd185f15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BodyPartVisual
-  part: {fileID: 291599986}
+  targetPart: 0
+  part: {fileID: 0}
   targetImage: {fileID: 1142009836}
   colorScheme: {fileID: 11400000, guid: 7a40218b617048546af0085a3a1a3e0f, type: 2}
 --- !u!114 &1142009836
@@ -23563,7 +23477,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1429096601769838151, guid: 17a4f9d3b52ac504cba82b79b02e7862, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 30.95652
+      value: 25.67652
+      objectReference: {fileID: 0}
+    - target: {fileID: 1429096601769838151, guid: 17a4f9d3b52ac504cba82b79b02e7862, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -10
       objectReference: {fileID: 0}
     - target: {fileID: 1603425149537265121, guid: 17a4f9d3b52ac504cba82b79b02e7862, type: 3}
       propertyPath: m_LocalPosition.x
@@ -23620,6 +23538,14 @@ PrefabInstance:
     - target: {fileID: 8360492777656216366, guid: 17a4f9d3b52ac504cba82b79b02e7862, type: 3}
       propertyPath: m_LocalPosition.x
       value: 127.76093
+      objectReference: {fileID: 0}
+    - target: {fileID: 8360492777656216366, guid: 17a4f9d3b52ac504cba82b79b02e7862, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 18.370512
+      objectReference: {fileID: 0}
+    - target: {fileID: 8360492777656216366, guid: 17a4f9d3b52ac504cba82b79b02e7862, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -10
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -23872,17 +23798,6 @@ Canvas:
   m_SortingLayerID: 0
   m_SortingOrder: 0
   m_TargetDisplay: 0
---- !u!114 &1579582510 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 4946783788564346013, guid: 099394cdcebdae04eb63402e5d363422, type: 3}
-  m_PrefabInstance: {fileID: 8934706700170976652}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2ec86512710bcb04fbe7bf57d9241e9c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BodyPart
 --- !u!1 &1619320069
 GameObject:
   m_ObjectHideFlags: 0
@@ -26375,7 +26290,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26982798edfca364f8104853a93859d1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ScrapCounterUI
-  wallet: {fileID: 747103546}
+  wallet: {fileID: 0}
   label: {fileID: 1143870482}
 --- !u!114 &2114732092
 MonoBehaviour:
@@ -26947,7 +26862,6 @@ SceneRoots:
   - {fileID: 2134198921}
   - {fileID: 185884667}
   - {fileID: 168896585}
-  - {fileID: 1075896257}
   - {fileID: 1463541470}
   - {fileID: 1619320071}
   - {fileID: 694025240}

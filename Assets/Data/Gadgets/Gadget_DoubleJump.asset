@@ -17,6 +17,6 @@ MonoBehaviour:
   description: Allows double jump.
   ability: 1
   itemWeight: 3
-  horizontalSpeedMult: 1
+  horizontalSpeedMult: 0.98
   upwardSpeedMult: 1.1
-  downwardSpeedMult: 1
+  downwardSpeedMult: 1.03

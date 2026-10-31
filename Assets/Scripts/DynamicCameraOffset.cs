@@ -31,6 +31,10 @@ public class DynamicCameraOffset : MonoBehaviour
             positionComposer = vcam.GetComponent<CinemachinePositionComposer>();
         }
     }
+    private void Start()
+    {
+        playerTransform = MainPlayer.Instance.transform;
+    }
 
     private void Update()
     {

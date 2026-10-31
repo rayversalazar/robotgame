@@ -5,6 +5,10 @@ public class StatePlayerHover: BaseStatePlayer
     public StatePlayerHover(MainPlayer player, PlayerStateMachine stateMachine) : base(player, stateMachine)
     {
     }
+    public override void EnterState()
+    {
+        player.anim.Play(player.idleAnim);
+    }
     public override void StateUpdate()
     {
         if (player.control.verticalInput == 0) {

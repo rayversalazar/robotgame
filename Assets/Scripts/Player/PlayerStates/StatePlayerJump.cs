@@ -1,31 +1,39 @@
-﻿public class StatePlayerJump : BaseStatePlayer
+﻿using UnityEngine;
+
+public class StatePlayerJump : BaseStatePlayer
 {
     public StatePlayerJump(MainPlayer player, PlayerStateMachine stateMachine) : base(player, stateMachine) { }
 
     public override bool CanEnter()
     {
-        // Jump is a base movement ability and can ALWAYS be executed
         return true;
     }
 
     public override void EnterState()
     {
         player.anim.Play(player.jumpAnim);
+        player.physics.SetMinAirTimer(); // Start the minimum air time timer upon entering jump state
         player.physics.Jump();
     }
 
     public override void StateUpdate()
     {
-        if (player.physics.rb.linearVelocityY <= 0)
+        // Wait until minimum air time has elapsed before allowing transition to Fall state
+        if (player.physics.currentMinAirTimer <= 0f)
         {
-            stateMachine.ChangeState(player.Fall);
-            return;
+            if (player.physics.rb.linearVelocityY <= 0)
+            {
+                stateMachine.ChangeState(player.Fall);
+                return;
+            }
+
+            if (!player.control.JumpTriggered)
+            {
+                stateMachine.ChangeState(player.Fall);
+                return;
+            }
         }
-        if (!player.control.JumpTriggered)
-        {
-            stateMachine.ChangeState(player.Fall);
-            return;
-        }
+
         if (player.physics.WallSensor())
         {
             stateMachine.ChangeState(player.WallClimb);

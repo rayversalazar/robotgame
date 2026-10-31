@@ -19,6 +19,6 @@ MonoBehaviour:
 '
   ability: 3
   itemWeight: 5
-  horizontalSpeedMult: 1.35
+  horizontalSpeedMult: 2
   upwardSpeedMult: 1
-  downwardSpeedMult: 1
+  downwardSpeedMult: 1.2
